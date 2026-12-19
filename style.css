@@ -1,0 +1,40 @@
+:root{--p:#ff6fa5;--p2:#ffb3d1;--b:#5ec8ff;--y:#ffd54a;--g:#6fdc8c;--ink:#4a3560;--bg:#fff4fa;--card:#fff;--r:20px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:78px}
+#app{max-width:520px;margin:auto;padding:14px}
+h1,h2,h3{margin:.3em 0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.pill{background:var(--card);border-radius:99px;padding:6px 12px;font-weight:700;box-shadow:0 3px 0 #f3d3e3;font-size:14px}
+.card{background:var(--card);border-radius:var(--r);padding:14px;margin:10px 0;box-shadow:0 4px 0 #f3d3e3}
+.hero{text-align:center;background:linear-gradient(135deg,#ffd6e8,#d6f0ff);border-radius:26px;padding:18px;margin:10px 0}
+.mascot{font-size:86px;animation:bob 2.2s ease-in-out infinite;display:inline-block}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.bubble{background:#fff;border-radius:16px;padding:8px 12px;display:inline-block;font-weight:600;margin-top:6px}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:13px;font-size:16px;font-weight:800;color:#fff;background:var(--p);box-shadow:0 4px 0 #d94a85;margin:8px 0;text-align:center;text-decoration:none;cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #d94a85}
+.btn.b{background:var(--b);box-shadow:0 4px 0 #2fa3d9}.btn.g{background:var(--g);box-shadow:0 4px 0 #3fb862}.btn.y{background:var(--y);color:#6b4a00;box-shadow:0 4px 0 #d9a91a}.btn.w{background:#fff;color:var(--ink);box-shadow:0 4px 0 #e3d0dc}
+.btn.sm{display:inline-block;width:auto;padding:8px 14px;font-size:14px}
+.lesson{display:flex;gap:12px;align-items:center;cursor:pointer}
+.lesson .ic{font-size:30px;width:54px;height:54px;border-radius:16px;background:#ffe3ef;display:flex;align-items:center;justify-content:center;flex:none}
+.lesson small{opacity:.7}
+.lock{opacity:.6}
+.bar{height:12px;background:#f3d3e3;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--y))}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:6px 4px 10px;box-shadow:0 -3px 12px #0001;z-index:5}
+nav button{background:none;border:0;font-size:11px;font-weight:700;color:#9a86ad;padding:4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:22px}nav button.on{color:var(--p)}
+.jp{font-size:34px;font-weight:800;text-align:center;margin:6px 0}
+.ro{text-align:center;opacity:.8}
+.fr{text-align:center;font-size:19px;font-weight:700;margin:8px 0}
+.note{background:#fff8d6;border-radius:12px;padding:8px 10px;font-size:14px;margin-top:8px}
+.opts button{display:block;width:100%;margin:8px 0;padding:13px;border-radius:14px;border:2px solid #f3d3e3;background:#fff;font-size:17px;font-weight:700;color:var(--ink)}
+.opts button.ok{background:#d8f8e1;border-color:var(--g)}.opts button.no{background:#ffe0e0;border-color:#ff7a7a}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.item{background:#fff;border-radius:18px;padding:10px;text-align:center;box-shadow:0 4px 0 #f3d3e3;font-size:14px}
+.item .e{font-size:42px}
+.tag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:#eee;display:inline-block;margin:2px}
+.r-rare{background:#cde9ff}.r-épique{background:#e5d4ff}.r-légendaire{background:#ffe29a}
+input{width:100%;padding:13px;border-radius:14px;border:2px solid #f3d3e3;font-size:17px;text-transform:uppercase;text-align:center}
+textarea{width:100%;min-height:90px;border-radius:12px;border:2px solid #f3d3e3;padding:8px;font-size:12px}
+.avatar{width:96px;height:96px;border-radius:50%;margin:auto;display:flex;align-items:center;justify-content:center;font-size:54px;background:#fff;border:6px solid var(--p)}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#4a3560;color:#fff;padding:10px 16px;border-radius:99px;z-index:9;font-weight:700;max-width:90%}
+.kana{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.kana div{background:#fff;border-radius:12px;text-align:center;padding:6px 0;box-shadow:0 3px 0 #f3d3e3;font-size:24px}.kana small{display:block;font-size:11px}

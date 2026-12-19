@@ -1,0 +1,25 @@
+const RANKS=[["Novice",0],["Genin",300],["Chūnin",1000],["Jōnin",3000],["Sensei",8000]];
+// Boutique : type, id, nom, emoji, prix, rareté, premium (réservé membres)
+const SHOP=[
+["mascot","cat","Chat Sensei","🐱",0,"de base",false],
+["mascot","fox","Renard Kitsune","🦊",400,"commune",false],
+["mascot","panda","Panda Ninja","🐼",1500,"rare",false],
+["mascot","bunny","Lapin Samouraï","🐰",2500,"rare",true],
+["mascot","dragon","Dragon Chibi","🐲",6000,"épique",true],
+["mascot","spirit","Esprit Légendaire","🦄",15000,"légendaire",true],
+["badge","b1","Première étoile","⭐",50,"commune",false],
+["badge","b2","Cœur d'otaku","💗",120,"commune",false],
+["badge","b3","Ninja","🥷",300,"rare",false],
+["badge","b4","Flamme du héros","🔥",500,"rare",true],
+["badge","b5","Couronne","👑",800,"épique",true],
+["frame","f1","Cadre rose","#ff8fb8",200,"commune",false],
+["frame","f2","Cadre océan","#5ec8ff",600,"rare",false],
+["frame","f3","Cadre or","#ffc83d",1500,"épique",true],
+["frame","f4","Cadre arc-en-ciel","rainbow",2500,"légendaire",true],
+["bg","g1","Sakura","linear-gradient(135deg,#ffd6e8,#fff0f6)",300,"commune",false],
+["bg","g2","Ciel d'été","linear-gradient(135deg,#bfe9ff,#e8f7ff)",700,"rare",false],
+["bg","g3","Nuit étoilée","linear-gradient(135deg,#3b2f7a,#7a5fd0)",1800,"épique",true],
+["bg","g4","Coucher de soleil","linear-gradient(135deg,#ff9a8b,#ffd36e)",3000,"légendaire",true]
+];
+const TYPES={mascot:"Mascottes",badge:"Badges",frame:"Cadres",bg:"Décors"};
+const TITLES=["Apprenti","Chasseur de kanji","Fan de shōnen","Maître du hiragana","Légende vivante"];
