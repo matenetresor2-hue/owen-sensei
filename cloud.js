@@ -39,5 +39,5 @@ window.Cloud={ready:true,
  async reset(m){try{await sendPasswordResetEmail(auth,m);return""}catch(e){return err(e)}},
  async logout(){await signOut(auth);status=""},
  async remove(){const u=auth.currentUser;try{await deleteDoc(doc(db,"users",u.uid));await deleteDoc(doc(db,"board",u.uid)).catch(()=>{});await deleteDoc(doc(db,"weekly",window.weekId(),"players",u.uid)).catch(()=>{});await deleteDoc(doc(db,"members",u.uid));await deleteUser(u);return""}catch(e){return err(e)}}};
-onAuthStateChanged(auth,async u=>{window.CU=u;if(u)await pull(u);window.render&&window.render()});
+onAuthStateChanged(auth,async u=>{window.CU=u;window.CUready=true;if(u)await pull(u);window.render&&window.render()});
 window.dispatchEvent(new Event("cloud-ready"));
