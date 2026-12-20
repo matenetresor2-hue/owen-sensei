@@ -43,7 +43,7 @@ function mascotTap(el){FX.sound("meow");el.classList.remove("jump");void el.offs
 function vHome(){const{r,nx}=rank();const pc=nx?Math.min(100,(S.total-r[1])/(nx[1]-r[1])*100):100;
  return topbar()+`<div class="hero" style="${bgStyle()}">${petals()}${isNight()?'<span class="zzz">💤</span>':""}<div class="mascot" onclick="mascotTap(this)">${mascotEmoji()}</div><br><div class="bubble" id="bub">${isNight()?"Il est tard… Owen Sensei dort, mais un petit quiz ?":MSG[Math.floor(Math.random()*MSG.length)]}</div><h2>Owen Sensei</h2><small>Créé par CHRIST OWEN</small></div>
  <div class="card"><b>Grade : ${r[0]}</b>${nx?` <small>→ ${nx[0]} à ${nx[1]} pts</small>`:" 🎉 Grade maximum !"}<div class="bar"><i data-w="${pc}"></i></div></div>
- <button class="btn y" onclick="daily()">🎯 Défi du jour ${S.daily===today()?"(fait ✅)":"(+50 pts)"}</button>
+ ${chBtn()}<button class="btn y" onclick="daily()">🎯 Défi du jour ${S.daily===today()?"(fait ✅)":"(+50 pts)"}</button>
  <button class="btn" onclick="go('learn')">📚 Continuer à apprendre</button>
  <div class="card"><b>${isPrem()?"💎 Tu es membre premium !":"💎 Passe en premium"}</b><p style="margin:.4em 0">${esc(CFG.message||"")}</p>
  <a class="btn b sm" href="${CFG.chaine}" target="_blank">📢 Chaîne</a> <a class="btn g sm" href="${CFG.groupe}" target="_blank">👥 Groupe</a>
@@ -72,7 +72,7 @@ function vQ(){const q=Q.qs[Q.i];return`<button class="btn w sm" onclick="go('hom
 function qReact(good){const m=$("#qm");if(!m)return;const cat=S.eq.mascot==="cat";if(cat)m.textContent=good?"😸":"😿";m.classList.remove("jump","shake");void m.offsetWidth;m.classList.add(good?"jump":"shake");if(good&&FX.fxOn())FX.burst("sakura",14)}
 function ans(n,el){const q=Q.qs[Q.i];const good=q.o[n]===q.a;const bs=document.querySelectorAll(".opts button");bs.forEach(b=>b.disabled=true);
  bs.forEach((b,k)=>{if(q.o[k]===q.a)b.classList.add("ok")});if(good)Q.ok++;else el.classList.add("no");FX.sound(good?"ok":"no");qReact(good);
- setTimeout(()=>{Q.i++;if(Q.i<Q.qs.length){view=vQ;render()}else{view=vEnd;render()}},900)}
+ setTimeout(()=>{Q.i++;if(Q.i<Q.qs.length){view=vQ;render()}else{if(Q.ch)finishChallenge();else{view=vEnd;render()}}},900)}
 function vEnd(){const n=Q.qs.length;let g=0;
  if(Q.id==="daily"){if(Q.ok>=3){S.daily=today();g=add(50)}}else g=add(10+Math.round(Q.ok/n*20));
  save();streakTick();setTimeout(()=>{FX.countUp($("#gain"),g,"+");if(Q.ok>=3){FX.sound("win");FX.burst("big")}else FX.sound("tap")},120);return`<div class="hero"><div class="mascot">${Q.ok>=3?"🎉":"💪"}</div><h2>${Q.ok}/${n}</h2><p>${Q.ok>=3?"Bravo !":"Continue, tu vas y arriver !"}</p><b><span id="gain">+0</span> points</b></div><button class="btn" onclick="go('home')">Retour à l'accueil</button>`}
@@ -123,7 +123,7 @@ function vBoard(){
  if(!Cloud.user())return topbar()+`<h2>🏆 Classement</h2><div class="card" style="text-align:center"><div class="mascot" style="font-size:60px">🏆</div><p>Connecte-toi pour voir le classement et les profils de la communauté.</p><button class="btn" onclick="go('me')">Se connecter</button></div>`;
  if(!B.rows&&!B.load&&!B.err)setTimeout(loadBoard,0);
  const f=BK==="week"?"pts":"total",med=["🥇","🥈","🥉"];
- let h=topbar()+`<h2>🏆 Classement</h2>`;
+ let h=topbar()+`<h2>🏆 Classement</h2>`+chBtn();
  if(B.count!=null)h+=`<div class="card" style="text-align:center">👥 <b>${B.count}</b> otaku${B.count>1?"s":""} inscrit${B.count>1?"s":""}</div>`;
  h+=`<div style="display:flex;gap:8px"><button class="btn sm ${BK==="total"?"":"w"}" style="flex:1" onclick="setBK('total')">Général</button><button class="btn sm ${BK==="week"?"":"w"}" style="flex:1" onclick="setBK('week')">Cette semaine</button></div>`;
  if(S.public===false)h+=`<div class="note">Ton profil est masqué : tu n'apparais pas dans le classement. Tu peux le changer dans Profil.</div>`;
@@ -133,10 +133,11 @@ function vBoard(){
  else if(!B.rows.length)h+=`<div class="card" style="text-align:center">Personne dans le classement pour l'instant. Sois le premier !</div>`;
  else h+=B.rows.map((p,i)=>{const b=p.badge&&item(p.badge);return`<div class="card lesson" style="${p.uid===(Cloud.user()||{}).uid?"outline:3px solid var(--p)":""}" onclick="showP(${i})"><div style="width:34px;font-weight:800;text-align:center">${med[i]||i+1}</div>${avatarOf(p,46)}<div style="flex:1"><b>${esc(p.pseudo)}</b> ${b?b[3]:""}<br><small>${rankName(p.total||0)}</small></div><b>${p[f]||0} pts</b></div>`}).join("");
  return h}
-function showP(i){const p=B.rows[i];if(!p)return;view=()=>vPlayer(p);render()}
+let CURP=null;
+function showP(i){const p=B.rows[i];if(!p)return;CURP=p;view=()=>vPlayer(p);render()}
 function vPlayer(p){const b=p.badge&&item(p.badge);const g=p.bg&&item(p.bg);
  return`<button class="btn w sm" onclick="view=null;render()">← Retour</button><div class="hero" style="${g?"background:"+g[3]:""}">${avatarOf(p,96)}<h2>${esc(p.pseudo)} ${b?b[3]:""}</h2><span class="pill">${rankName(p.total||0)}</span><p>${p.total!=null?p.total+" points au total":""}</p><p>🔥 Série : ${p.streak||0} jour(s)</p></div>
- ${p.uid&&Cloud.user()&&p.uid!==Cloud.user().uid?`<button class="btn w" onclick="reportP('${p.uid}','${esc(p.pseudo).replace(/'/g,"")}')">🚩 Signaler ce joueur</button>`:""}`}
+ ${p.uid&&Cloud.user()&&p.uid!==Cloud.user().uid?`<button class="btn" onclick="newCh(CURP)">⚔️ Défier ce joueur</button><button class="btn w" onclick="reportP('${p.uid}','${esc(p.pseudo).replace(/'/g,"")}')">🚩 Signaler ce joueur</button>`:""}`}
 async function reportP(uid,ps){const why=prompt("Pourquoi signaler ce joueur ?\n1 = Pseudo inapproprié\n2 = Triche\n3 = Autre\n(écris 1, 2 ou 3)");
  const m={"1":"Pseudo inapproprié","2":"Triche","3":"Autre"}[(why||"").trim()];if(!m)return;
  const e=await Cloud.report(uid,ps,m);toast(e||"🚩 Signalement envoyé, merci !")}

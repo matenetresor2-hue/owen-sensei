@@ -60,6 +60,48 @@ service cloud.firestore {
       allow read: if proprio(uid) || admin();
       allow write: if admin();
     }
+    match /challenges/{cid} {
+      function diffOk(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+      function pts(v) { return v is int && v >= 0 && v <= 5; }
+      function tm(v) { return v is int && v >= 3000 && v <= 1800000; }
+      function winnerOk() {
+        let r = request.resource.data;
+        return (r.toScore > r.fromScore && r.winner == r.to)
+          || (r.toScore < r.fromScore && r.winner == r.from)
+          || (r.toScore == r.fromScore && r.toTime < r.fromTime && r.winner == r.to)
+          || (r.toScore == r.fromScore && r.toTime > r.fromTime && r.winner == r.from)
+          || (r.toScore == r.fromScore && r.toTime == r.fromTime && r.winner == 'tie');
+      }
+      function fromSubmit() {
+        return request.auth.uid == resource.data.from && resource.data.fromScore == null
+          && diffOk(['fromScore', 'fromTime']) && pts(request.resource.data.fromScore) && tm(request.resource.data.fromTime);
+      }
+      function toSubmit() {
+        return request.auth.uid == resource.data.to && resource.data.fromScore != null && resource.data.toScore == null
+          && resource.data.exp > request.time.toMillis()
+          && diffOk(['toScore', 'toTime', 'winner', 'status', 'claimedTo'])
+          && pts(request.resource.data.toScore) && tm(request.resource.data.toTime)
+          && request.resource.data.status == 'done' && request.resource.data.claimedTo == true && winnerOk();
+      }
+      function claimFrom() {
+        return request.auth.uid == resource.data.from && resource.data.status == 'done' && resource.data.claimedFrom == false
+          && diffOk(['claimedFrom']) && request.resource.data.claimedFrom == true;
+      }
+      function declineTo() {
+        return request.auth.uid == resource.data.to && resource.data.toScore == null
+          && diffOk(['status']) && request.resource.data.status == 'declined';
+      }
+      allow read: if connecte() && request.auth.uid in resource.data.players;
+      allow create: if connecte() && !banni() && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to != request.auth.uid
+        && request.resource.data.players == [request.auth.uid, request.resource.data.to]
+        && request.resource.data.qs is list && request.resource.data.qs.size() == 5
+        && request.resource.data.fromScore == null && request.resource.data.toScore == null
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['from', 'fromPseudo', 'to', 'toPseudo', 'players', 'qs', 'fromScore', 'fromTime', 'toScore', 'toTime', 'status', 'winner', 'claimedFrom', 'claimedTo', 'exp', 'created']);
+      allow update: if connecte() && !banni() && (fromSubmit() || toSubmit() || claimFrom() || declineTo());
+      allow delete: if admin();
+    }
     match /{autre=**} { allow read, write: if false; }
   }
 }

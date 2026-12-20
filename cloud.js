@@ -1,7 +1,7 @@
 // ===== OWEN SENSEI — comptes & sauvegarde en ligne (Firebase) =====
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut,deleteUser}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,doc,getDoc,setDoc,deleteDoc,serverTimestamp,collection,query,orderBy,limit,where,getDocs,getCountFromServer}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{getFirestore,doc,getDoc,setDoc,deleteDoc,serverTimestamp,addDoc,updateDoc,collection,query,orderBy,limit,where,getDocs,getCountFromServer}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyCGYTlvc5I54ScRxwgE3l67PMiYNStKAEY",authDomain:"owen-sensei.firebaseapp.com",projectId:"owen-sensei",storageBucket:"owen-sensei.firebasestorage.app",messagingSenderId:"493078339224",appId:"1:493078339224:web:cbbcf675307aeeedf87aed"});
 const auth=getAuth(app),db=getFirestore(app);auth.languageCode="fr";
 const err=e=>({"auth/invalid-credential":"E-mail ou mot de passe incorrect","auth/wrong-password":"Mot de passe incorrect","auth/user-not-found":"Compte introuvable","auth/email-already-in-use":"Cet e-mail a déjà un compte","auth/weak-password":"Mot de passe trop court (6 caractères minimum)","auth/invalid-email":"E-mail invalide","auth/popup-closed-by-user":"Connexion annulée","auth/network-request-failed":"Pas de connexion internet","auth/too-many-requests":"Trop d'essais, réessaie plus tard","auth/requires-recent-login":"Reconnecte-toi puis réessaie"}[e&&e.code]||"Erreur : "+(e&&e.code||e));
@@ -28,6 +28,10 @@ window.Cloud={ready:true,
  user:()=>auth.currentUser,status:()=>status,
  schedule(){if(!auth.currentUser)return;clearTimeout(timer);timer=setTimeout(push,4000)},
  push,
+ async search(t){t=String(t).trim();if(t.length<2)return[];const r=await getDocs(query(collection(db,"board"),where("pseudo",">=",t),where("pseudo","<=",t+"\uf8ff"),orderBy("pseudo"),limit(10)));return r.docs.map(d=>({uid:d.id,...d.data()}))},
+ async newChallenge(to,qs){const u=auth.currentUser;const r=await addDoc(collection(db,"challenges"),{from:u.uid,fromPseudo:String(window.S.name).slice(0,16),to:to.uid,toPseudo:String(to.pseudo).slice(0,16),players:[u.uid,to.uid],qs,fromScore:null,fromTime:null,toScore:null,toTime:null,status:"pending",winner:"",claimedFrom:false,claimedTo:false,exp:Date.now()+48*36e5,created:serverTimestamp()});return r.id},
+ async challenges(){const u=auth.currentUser;const r=await getDocs(query(collection(db,"challenges"),where("players","array-contains",u.uid),limit(60)));return r.docs.map(d=>({id:d.id,...d.data()}))},
+ async chUpdate(id,data){await updateDoc(doc(db,"challenges",id),data)},
  async report(uid,pseudo,why){const u=auth.currentUser;try{await setDoc(doc(db,"reports",u.uid+"_"+uid),{target:uid,pseudo:String(pseudo).slice(0,16),by:u.uid,why:String(why).slice(0,40),at:serverTimestamp()});return""}catch(e){return e&&e.code==="permission-denied"?"Déjà signalé (merci !)":err(e)}},
  async reports(){const r=await getDocs(query(collection(db,"reports"),orderBy("at","desc"),limit(50)));return r.docs.map(d=>({id:d.id,...d.data()}))},
  async dismiss(id){await deleteDoc(doc(db,"reports",id))},
@@ -47,5 +51,5 @@ window.Cloud={ready:true,
  async reset(m){try{await sendPasswordResetEmail(auth,m);return""}catch(e){return err(e)}},
  async logout(){await signOut(auth);status=""},
  async remove(){const u=auth.currentUser;try{await deleteDoc(doc(db,"users",u.uid));await deleteDoc(doc(db,"board",u.uid)).catch(()=>{});await deleteDoc(doc(db,"weekly",window.weekId(),"players",u.uid)).catch(()=>{});await deleteDoc(doc(db,"members",u.uid));await deleteUser(u);return""}catch(e){return err(e)}}};
-onAuthStateChanged(auth,async u=>{window.CU=u;window.CUready=true;if(u)await pull(u);window.render&&window.render()});
+onAuthStateChanged(auth,async u=>{window.CU=u;window.CUready=true;if(u)await pull(u);window.render&&window.render();if(u&&window.loadCh)window.loadCh(true)});
 window.dispatchEvent(new Event("cloud-ready"));
