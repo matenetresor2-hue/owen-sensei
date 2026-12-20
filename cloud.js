@@ -1,7 +1,7 @@
 // ===== OWEN SENSEI — comptes & sauvegarde en ligne (Firebase) =====
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut,deleteUser}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,doc,getDoc,setDoc,deleteDoc,serverTimestamp,addDoc,updateDoc,collection,query,orderBy,limit,where,getDocs,getCountFromServer}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{getFirestore,doc,getDoc,setDoc,deleteDoc,serverTimestamp,Timestamp,onSnapshot,addDoc,updateDoc,collection,query,orderBy,limit,where,getDocs,getCountFromServer}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyCGYTlvc5I54ScRxwgE3l67PMiYNStKAEY",authDomain:"owen-sensei.firebaseapp.com",projectId:"owen-sensei",storageBucket:"owen-sensei.firebasestorage.app",messagingSenderId:"493078339224",appId:"1:493078339224:web:cbbcf675307aeeedf87aed"});
 const auth=getAuth(app),db=getFirestore(app);auth.languageCode="fr";
 const err=e=>({"auth/invalid-credential":"E-mail ou mot de passe incorrect","auth/wrong-password":"Mot de passe incorrect","auth/user-not-found":"Compte introuvable","auth/email-already-in-use":"Cet e-mail a déjà un compte","auth/weak-password":"Mot de passe trop court (6 caractères minimum)","auth/invalid-email":"E-mail invalide","auth/popup-closed-by-user":"Connexion annulée","auth/network-request-failed":"Pas de connexion internet","auth/too-many-requests":"Trop d'essais, réessaie plus tard","auth/requires-recent-login":"Reconnecte-toi puis réessaie"}[e&&e.code]||"Erreur : "+(e&&e.code||e));
@@ -28,6 +28,18 @@ window.Cloud={ready:true,
  user:()=>auth.currentUser,status:()=>status,
  schedule(){if(!auth.currentUser)return;clearTimeout(timer);timer=setTimeout(push,4000)},
  push,
+ chatListen(cb){return onSnapshot(query(collection(db,"chat"),orderBy("at","desc"),limit(50)),s=>cb(s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})).reverse()),e=>cb(null,e))},
+ async chatSend(m){const u=auth.currentUser;await addDoc(collection(db,"chat"),{uid:u.uid,pseudo:String(window.S.name).slice(0,16),mascot:window.S.eq.mascot,badge:window.S.eq.badge||"",rank:String(m.rank).slice(0,12),text:String(m.text).slice(0,200),at:serverTimestamp(),expireAt:Timestamp.fromMillis(Date.now()+7*864e5)})},
+ async chatDelete(id){await deleteDoc(doc(db,"chat",id))},
+ async chatReport(m){const u=auth.currentUser;try{await setDoc(doc(db,"chatreports",u.uid+"_"+m.id),{cid:m.id,author:m.uid,pseudo:String(m.pseudo).slice(0,16),text:String(m.text).slice(0,200),by:u.uid,at:serverTimestamp()});return""}catch(e){return e&&e.code==="permission-denied"?"Déjà signalé (merci !)":err(e)}},
+ async chatReports(){const r=await getDocs(query(collection(db,"chatreports"),orderBy("at","desc"),limit(50)));return r.docs.map(d=>({id:d.id,...d.data()}))},
+ async chatDismiss(id){await deleteDoc(doc(db,"chatreports",id))},
+ async isMuted(){const u=auth.currentUser;try{return(await getDoc(doc(db,"muted",u.uid))).exists()}catch(e){return false}},
+ async mute(uid,pseudo){await setDoc(doc(db,"muted",uid),{pseudo:String(pseudo).slice(0,16),at:serverTimestamp()})},
+ async unmute(uid){await deleteDoc(doc(db,"muted",uid))},
+ async muted(){const r=await getDocs(query(collection(db,"muted"),limit(100)));return r.docs.map(d=>({id:d.id,...d.data()}))},
+ async chatPurge(){const r=await getDocs(query(collection(db,"chat"),where("expireAt","<=",Timestamp.now()),limit(200)));await Promise.all(r.docs.map(d=>deleteDoc(d.ref)));return r.size},
+ async chatClear(){const r=await getDocs(query(collection(db,"chat"),orderBy("at","desc"),limit(200)));await Promise.all(r.docs.map(d=>deleteDoc(d.ref)));return r.size},
  async myWeek(wk){const u=auth.currentUser;const r=await getDoc(doc(db,"weekly",wk,"players",u.uid));return r.exists()?r.data():null},
  async rankWeek(wk,val){const r=await getCountFromServer(query(collection(db,"weekly",wk,"players"),where("pts",">",val)));return r.data().count+1},
  async claim(wk,rank,prize){const u=auth.currentUser;try{await setDoc(doc(db,"claims",u.uid+"_"+wk),{wk,rank,prize:String(prize).slice(0,30),at:serverTimestamp()});return""}catch(e){return e&&e.code==="permission-denied"?"dup":err(e)}},

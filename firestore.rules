@@ -110,6 +110,35 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['wk', 'rank', 'prize', 'at'])
         && exists(/databases/$(database)/documents/weekly/$(request.resource.data.wk)/players/$(request.auth.uid));
     }
+    function muet() { return exists(/databases/$(database)/documents/muted/$(request.auth.uid)); }
+    match /chat/{mid} {
+      allow read: if connecte();
+      allow create: if connecte() && !banni() && !muet()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.pseudo is string && request.resource.data.pseudo.size() >= 2 && request.resource.data.pseudo.size() <= 16
+        && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 200
+        && request.resource.data.mascot is string && request.resource.data.badge is string
+        && request.resource.data.rank is string && request.resource.data.rank.size() <= 12
+        && request.resource.data.at == request.time
+        && request.resource.data.expireAt is timestamp
+        && request.resource.data.expireAt > request.time
+        && request.resource.data.expireAt <= request.time + duration.value(8, 'd')
+        && request.resource.data.keys().hasOnly(['uid', 'pseudo', 'mascot', 'badge', 'rank', 'text', 'at', 'expireAt']);
+      allow delete: if admin() || (connecte() && resource.data.uid == request.auth.uid);
+    }
+    match /chatreports/{rid} {
+      allow create: if connecte() && !banni()
+        && rid == request.auth.uid + '_' + request.resource.data.cid
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.text is string && request.resource.data.text.size() <= 200
+        && request.resource.data.pseudo is string && request.resource.data.pseudo.size() <= 16
+        && request.resource.data.keys().hasOnly(['cid', 'author', 'pseudo', 'text', 'by', 'at']);
+      allow read, delete: if admin();
+    }
+    match /muted/{uid} {
+      allow read: if proprio(uid) || admin();
+      allow write: if admin();
+    }
     match /{autre=**} { allow read, write: if false; }
   }
 }

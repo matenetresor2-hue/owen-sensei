@@ -34,7 +34,7 @@ function nav(){const t=[["home","🏠","Accueil"],["learn","📚","Leçons"],["b
 function go(t){FX.sound("tap");tab=t;view=null;render()}
 function topbar(){const{r}=rank();return`<div class="top"><div class="pill">${r[0]}</div><div class="pill">🔥 ${S.streak}</div><div class="pill">⭐ ${S.pts}</div></div>`}
 let lastKey="";
-function render(){nav();let h="";
+function render(){if(CHT.un&&view!==vChat)chatStop();nav();let h="";
  if(view)h=view();else h=({home:vHome,learn:vLearn,board:vBoard,shop:vShop,me:vMe})[tab]();
  const key=tab+":"+(view?view.name:"");const ap=$("#app");ap.classList.toggle("anim",key!==lastKey&&FX.fxOn());lastKey=key;
  ap.innerHTML=h;if(key!==lastKey||true)FX.fillBars();window.scrollTo(0,0)}
@@ -44,7 +44,7 @@ function mascotTap(el){FX.sound("meow");el.classList.remove("jump");void el.offs
 function vHome(){const{r,nx}=rank();const pc=nx?Math.min(100,(S.total-r[1])/(nx[1]-r[1])*100):100;
  return topbar()+`<div class="hero" style="${bgStyle()}">${petals()}${isNight()?'<span class="zzz">💤</span>':""}<div class="mascot" onclick="mascotTap(this)">${mascotEmoji()}</div><br><div class="bubble" id="bub">${isNight()?"Il est tard… Owen Sensei dort, mais un petit quiz ?":MSG[Math.floor(Math.random()*MSG.length)]}</div><h2>Owen Sensei</h2><small>Créé par CHRIST OWEN</small></div>
  <div class="card"><b>Grade : ${r[0]}</b>${nx?` <small>→ ${nx[0]} à ${nx[1]} pts</small>`:" 🎉 Grade maximum !"}<div class="bar"><i data-w="${pc}"></i></div></div>
- ${rewardBtn()}${chBtn()}<button class="btn y" onclick="daily()">🎯 Défi du jour ${S.daily===today()?"(fait ✅)":"(+50 pts)"}</button>
+ ${rewardBtn()}${chBtn()}${chatBtn()}<button class="btn y" onclick="daily()">🎯 Défi du jour ${S.daily===today()?"(fait ✅)":"(+50 pts)"}</button>
  <button class="btn" onclick="go('learn')">📚 Continuer à apprendre</button>
  <div class="card"><b>${isPrem()?"💎 Tu es membre premium !":"💎 Passe en premium"}</b><p style="margin:.4em 0">${esc(CFG.message||"")}</p>
  <a class="btn b sm" href="${CFG.chaine}" target="_blank">📢 Chaîne</a> <a class="btn g sm" href="${CFG.groupe}" target="_blank">👥 Groupe</a>
@@ -145,8 +145,8 @@ async function reportP(uid,ps){const why=prompt("Pourquoi signaler ce joueur ?\n
 // ===== MODÉRATION (réservée au créateur) =====
 const ADMIN="matenetresor2@gmail.com";
 const isAdm=()=>window.Cloud&&Cloud.user()&&(Cloud.user().email||"").toLowerCase()===ADMIN;
-let MOD={rep:null,bans:null,err:""};
-async function loadMod(){try{MOD.err="";[MOD.rep,MOD.bans]=await Promise.all([Cloud.reports(),Cloud.bans()])}catch(e){MOD.err="Erreur de chargement (règles publiées ?)"}if(view===vMod)render()}
+let MOD={rep:null,bans:null,crep:null,muted:null,err:""};
+async function loadMod(){try{MOD.err="";[MOD.rep,MOD.bans,MOD.crep,MOD.muted]=await Promise.all([Cloud.reports(),Cloud.bans(),Cloud.chatReports(),Cloud.muted()])}catch(e){MOD.err="Erreur de chargement (règles publiées ?)"}if(view===vMod)render()}
 function vMod(){if(!isAdm())return`<button class="btn w sm" onclick="view=vSettings;render()">← Retour</button><p>Accès réservé.</p>`;
  if(!MOD.rep&&!MOD.err)setTimeout(loadMod,0);
  let h=`<button class="btn w sm" onclick="view=vSettings;render()">← Retour</button><h2>🛠️ Modération</h2>`;
@@ -154,7 +154,16 @@ function vMod(){if(!isAdm())return`<button class="btn w sm" onclick="view=vSetti
  if(!MOD.rep)return h+`<div class="card">Chargement…</div>`;
  h+=`<h3>Signalements (${MOD.rep.length})</h3>`+(MOD.rep.length?MOD.rep.map((r,i)=>`<div class="card"><b>${esc(r.pseudo)}</b><br><small>Motif : ${esc(r.why)}</small><br><button class="btn y sm" onclick="modBan(${i})">🚫 Masquer</button> <button class="btn w sm" onclick="modIgn(${i})">Ignorer</button></div>`).join(""):`<div class="card">Aucun signalement 🎉</div>`);
  h+=`<h3>Joueurs masqués (${MOD.bans.length})</h3>`+(MOD.bans.length?MOD.bans.map((b,i)=>`<div class="card"><b>${esc(b.pseudo||"?")}</b> <button class="btn g sm" onclick="modUn(${i})">Rétablir</button></div>`).join(""):`<div class="card">Aucun joueur masqué</div>`);
+ h+=`<h3>Messages signalés (${MOD.crep.length})</h3>`+(MOD.crep.length?MOD.crep.map((r,i)=>`<div class="card"><b>${esc(r.pseudo)}</b><br><small>« ${esc(r.text)} »</small><br><button class="btn y sm" onclick="modMsgDel(${i})">🗑 Supprimer</button> <button class="btn y sm" onclick="modMsgMute(${i})">🔇 Silence</button> <button class="btn w sm" onclick="modMsgIgn(${i})">Ignorer</button></div>`).join(""):`<div class="card">Aucun message signalé 🎉</div>`);
+ h+=`<h3>Joueurs au silence (${MOD.muted.length})</h3>`+(MOD.muted.length?MOD.muted.map((b,i)=>`<div class="card"><b>${esc(b.pseudo||"?")}</b> <button class="btn g sm" onclick="modUnmute(${i})">Rétablir</button></div>`).join(""):`<div class="card">Personne au silence</div>`);
+ h+=`<h3>Entretien du salon</h3><button class="btn w" onclick="modPurge()">🧹 Supprimer les messages de plus de 7 jours</button><button class="btn w" onclick="modClear()">⚠️ Vider tout le salon</button>`;
  return h}
+async function modMsgDel(i){const r=MOD.crep[i];try{await Cloud.chatDelete(r.cid);await Cloud.chatDismiss(r.id);toast("Message supprimé")}catch(e){toast("Erreur")}MOD.rep=null;loadMod()}
+async function modMsgMute(i){const r=MOD.crep[i];try{await Cloud.mute(r.author,r.pseudo);await Cloud.chatDelete(r.cid).catch(()=>{});await Cloud.chatDismiss(r.id);toast("Joueur réduit au silence")}catch(e){toast("Erreur")}MOD.rep=null;loadMod()}
+async function modMsgIgn(i){try{await Cloud.chatDismiss(MOD.crep[i].id)}catch(e){toast("Erreur")}MOD.rep=null;loadMod()}
+async function modUnmute(i){try{await Cloud.unmute(MOD.muted[i].id);toast("Rétabli")}catch(e){toast("Erreur")}MOD.rep=null;loadMod()}
+async function modPurge(){try{const n=await Cloud.chatPurge();toast(n+" ancien(s) message(s) supprimé(s)")}catch(e){toast("Erreur")}}
+async function modClear(){if(!confirm("Vider TOUT le salon (200 messages max à la fois) ?"))return;try{const n=await Cloud.chatClear();toast(n+" message(s) supprimé(s)")}catch(e){toast("Erreur")}}
 async function modBan(i){const r=MOD.rep[i];if(!confirm("Masquer "+r.pseudo+" du classement ?"))return;
  try{await Cloud.ban(r.target,r.pseudo);for(const x of MOD.rep.filter(x=>x.target===r.target))await Cloud.dismiss(x.id);toast("Joueur masqué")}catch(e){toast("Erreur")}MOD.rep=null;loadMod()}
 async function modIgn(i){try{await Cloud.dismiss(MOD.rep[i].id)}catch(e){toast("Erreur")}MOD.rep=null;loadMod()}
