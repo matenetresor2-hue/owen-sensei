@@ -8,7 +8,8 @@ const today=()=>new Date().toISOString().slice(0,10);
 function load(){try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
  S=Object.assign({name:"Otaku",pts:0,total:0,streak:0,last:"",done:{},owned:["cat"],eq:{mascot:"cat",badge:"",frame:"",bg:""},prem:"",daily:"",best:{},public:true,wk:"",wp:0,sound:true,fx:true},S||{})}
 function save(skip){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(!skip&&window.Cloud&&Cloud.schedule)Cloud.schedule()}
-function weekId(){const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function weekId(){return weekIdFor(new Date())}
+function weekIdFor(d){d=new Date(d);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 async function loadCfg(){try{const r=await fetch("config.json?"+Date.now());CFG=await r.json();localStorage.setItem(K+"_cfg",JSON.stringify(CFG))}catch(e){try{CFG=JSON.parse(localStorage.getItem(K+"_cfg"))||CFG}catch(_){}}}
 const isPrem=()=>!!S.prem&&S.prem===CFG.mois;
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
@@ -43,7 +44,7 @@ function mascotTap(el){FX.sound("meow");el.classList.remove("jump");void el.offs
 function vHome(){const{r,nx}=rank();const pc=nx?Math.min(100,(S.total-r[1])/(nx[1]-r[1])*100):100;
  return topbar()+`<div class="hero" style="${bgStyle()}">${petals()}${isNight()?'<span class="zzz">💤</span>':""}<div class="mascot" onclick="mascotTap(this)">${mascotEmoji()}</div><br><div class="bubble" id="bub">${isNight()?"Il est tard… Owen Sensei dort, mais un petit quiz ?":MSG[Math.floor(Math.random()*MSG.length)]}</div><h2>Owen Sensei</h2><small>Créé par CHRIST OWEN</small></div>
  <div class="card"><b>Grade : ${r[0]}</b>${nx?` <small>→ ${nx[0]} à ${nx[1]} pts</small>`:" 🎉 Grade maximum !"}<div class="bar"><i data-w="${pc}"></i></div></div>
- ${chBtn()}<button class="btn y" onclick="daily()">🎯 Défi du jour ${S.daily===today()?"(fait ✅)":"(+50 pts)"}</button>
+ ${rewardBtn()}${chBtn()}<button class="btn y" onclick="daily()">🎯 Défi du jour ${S.daily===today()?"(fait ✅)":"(+50 pts)"}</button>
  <button class="btn" onclick="go('learn')">📚 Continuer à apprendre</button>
  <div class="card"><b>${isPrem()?"💎 Tu es membre premium !":"💎 Passe en premium"}</b><p style="margin:.4em 0">${esc(CFG.message||"")}</p>
  <a class="btn b sm" href="${CFG.chaine}" target="_blank">📢 Chaîne</a> <a class="btn g sm" href="${CFG.groupe}" target="_blank">👥 Groupe</a>
@@ -78,9 +79,9 @@ function vEnd(){const n=Q.qs.length;let g=0;
  save();streakTick();setTimeout(()=>{FX.countUp($("#gain"),g,"+");if(Q.ok>=3){FX.sound("win");FX.burst("big")}else FX.sound("tap")},120);return`<div class="hero"><div class="mascot">${Q.ok>=3?"🎉":"💪"}</div><h2>${Q.ok}/${n}</h2><p>${Q.ok>=3?"Bravo !":"Continue, tu vas y arriver !"}</p><b><span id="gain">+0</span> points</b></div><button class="btn" onclick="go('home')">Retour à l'accueil</button>`}
 // ===== BOUTIQUE / PROFIL / PREMIUM =====
 let shopT="mascot";
-function vShop(){const its=SHOP.filter(x=>x[0]===shopT);
+function vShop(){const its=SHOP.filter(x=>x[0]===shopT&&(!x[7]||S.owned.includes(x[1])));
  return topbar()+`<h2>Boutique</h2><div style="overflow-x:auto;white-space:nowrap">${Object.entries(TYPES).map(([k,v])=>`<button class="btn sm ${k===shopT?"":"w"}" onclick="shopT='${k}';render()">${v}</button>`).join(" ")}</div>
- <div class="grid">${its.map(x=>{const own=S.owned.includes(x[1]);const eq=S.eq[x[0]]===x[1];const lk=x[6]&&!isPrem();
+ <p style="font-size:12px;margin:.4em 0">🎁 Les objets <b>exclusifs</b> se gagnent dans le coffre du classement de la semaine (top 10).</p><div class="grid">${its.map(x=>{const own=S.owned.includes(x[1]);const eq=S.eq[x[0]]===x[1];const lk=x[6]&&!isPrem();
  const vis=x[0]==="frame"?`<div class="avatar" style="width:56px;height:56px;font-size:28px;border-width:5px;${x[3]==="rainbow"?"border-image:linear-gradient(135deg,red,orange,yellow,green,blue,violet) 1;border-radius:0":"border-color:"+x[3]}">🐱</div>`:x[0]==="bg"?`<div style="height:56px;border-radius:14px;background:${x[3]}"></div>`:`<div class="e">${x[3]}</div>`;
  return`<div class="item">${vis}<b>${x[2]}</b><br><span class="tag r-${x[5]}">${x[5]}</span>${x[6]?'<span class="tag">💎</span>':""}<br>${own?`<button class="btn sm ${eq?"g":"b"}" onclick="equip('${x[1]}')">${eq?"✔ Équipé":"Équiper"}</button>`:`<button class="btn sm y" onclick="buy('${x[1]}')">${lk?"🔒 Premium":"⭐ "+x[4]}</button>`}</div>`}).join("")}</div>`}
 function buy(id){const x=item(id);if(x[6]&&!isPrem()){view=vPrem;return render()}
@@ -123,7 +124,7 @@ function vBoard(){
  if(!Cloud.user())return topbar()+`<h2>🏆 Classement</h2><div class="card" style="text-align:center"><div class="mascot" style="font-size:60px">🏆</div><p>Connecte-toi pour voir le classement et les profils de la communauté.</p><button class="btn" onclick="go('me')">Se connecter</button></div>`;
  if(!B.rows&&!B.load&&!B.err)setTimeout(loadBoard,0);
  const f=BK==="week"?"pts":"total",med=["🥇","🥈","🥉"];
- let h=topbar()+`<h2>🏆 Classement</h2>`+chBtn();
+ let h=topbar()+`<h2>🏆 Classement</h2>`+rewardBtn()+chBtn();
  if(B.count!=null)h+=`<div class="card" style="text-align:center">👥 <b>${B.count}</b> otaku${B.count>1?"s":""} inscrit${B.count>1?"s":""}</div>`;
  h+=`<div style="display:flex;gap:8px"><button class="btn sm ${BK==="total"?"":"w"}" style="flex:1" onclick="setBK('total')">Général</button><button class="btn sm ${BK==="week"?"":"w"}" style="flex:1" onclick="setBK('week')">Cette semaine</button></div>`;
  if(S.public===false)h+=`<div class="note">Ton profil est masqué : tu n'apparais pas dans le classement. Tu peux le changer dans Profil.</div>`;

@@ -19,7 +19,16 @@ const SHOP=[
 ["bg","g1","Sakura","linear-gradient(135deg,#ffd6e8,#fff0f6)",300,"commune",false],
 ["bg","g2","Ciel d'été","linear-gradient(135deg,#bfe9ff,#e8f7ff)",700,"rare",false],
 ["bg","g3","Nuit étoilée","linear-gradient(135deg,#3b2f7a,#7a5fd0)",1800,"épique",true],
-["bg","g4","Coucher de soleil","linear-gradient(135deg,#ff9a8b,#ffd36e)",3000,"légendaire",true]
+["bg","g4","Coucher de soleil","linear-gradient(135deg,#ff9a8b,#ffd36e)",3000,"légendaire",true],
+// Exclusifs : gagnés dans le classement de la semaine (non achetables)
+["badge","x1","Champion de la semaine","🏅",0,"exclusif",false,true],
+["badge","x2","Top 10","🎖️",0,"exclusif",false,true],
+["frame","x3","Cadre champion","#ffb300",0,"exclusif",false,true],
+["frame","x4","Cadre cristal","#7be0ff",0,"exclusif",false,true],
+["bg","x5","Arène","linear-gradient(135deg,#ff6f6f,#ffb347)",0,"exclusif",false,true],
+["bg","x6","Galaxie","linear-gradient(135deg,#1b1464,#7b2ff7)",0,"exclusif",false,true],
+["mascot","x7","Tigre Doré","🐯",0,"exclusif",false,true],
+["mascot","x8","Phénix","🦅",0,"exclusif",false,true]
 ];
 const TYPES={mascot:"Mascottes",badge:"Badges",frame:"Cadres",bg:"Décors"};
 const TITLES=["Apprenti","Chasseur de kanji","Fan de shōnen","Maître du hiragana","Légende vivante"];

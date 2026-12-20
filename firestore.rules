@@ -102,6 +102,14 @@ service cloud.firestore {
       allow update: if connecte() && !banni() && (fromSubmit() || toSubmit() || claimFrom() || declineTo());
       allow delete: if admin();
     }
+    match /claims/{cid} {
+      allow read: if connecte() && cid.matches(request.auth.uid + '_.*');
+      allow create: if connecte() && !banni() && cid == request.auth.uid + '_' + request.resource.data.wk
+        && request.resource.data.rank is int && request.resource.data.rank >= 1 && request.resource.data.rank <= 10
+        && request.resource.data.prize is string
+        && request.resource.data.keys().hasOnly(['wk', 'rank', 'prize', 'at'])
+        && exists(/databases/$(database)/documents/weekly/$(request.resource.data.wk)/players/$(request.auth.uid));
+    }
     match /{autre=**} { allow read, write: if false; }
   }
 }

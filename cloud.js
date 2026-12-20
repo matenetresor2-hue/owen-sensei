@@ -28,6 +28,9 @@ window.Cloud={ready:true,
  user:()=>auth.currentUser,status:()=>status,
  schedule(){if(!auth.currentUser)return;clearTimeout(timer);timer=setTimeout(push,4000)},
  push,
+ async myWeek(wk){const u=auth.currentUser;const r=await getDoc(doc(db,"weekly",wk,"players",u.uid));return r.exists()?r.data():null},
+ async rankWeek(wk,val){const r=await getCountFromServer(query(collection(db,"weekly",wk,"players"),where("pts",">",val)));return r.data().count+1},
+ async claim(wk,rank,prize){const u=auth.currentUser;try{await setDoc(doc(db,"claims",u.uid+"_"+wk),{wk,rank,prize:String(prize).slice(0,30),at:serverTimestamp()});return""}catch(e){return e&&e.code==="permission-denied"?"dup":err(e)}},
  async search(t){t=String(t).trim();if(t.length<2)return[];const r=await getDocs(query(collection(db,"board"),where("pseudo",">=",t),where("pseudo","<=",t+"\uf8ff"),orderBy("pseudo"),limit(10)));return r.docs.map(d=>({uid:d.id,...d.data()}))},
  async newChallenge(to,qs){const u=auth.currentUser;const r=await addDoc(collection(db,"challenges"),{from:u.uid,fromPseudo:String(window.S.name).slice(0,16),to:to.uid,toPseudo:String(to.pseudo).slice(0,16),players:[u.uid,to.uid],qs,fromScore:null,fromTime:null,toScore:null,toTime:null,status:"pending",winner:"",claimedFrom:false,claimedTo:false,exp:Date.now()+48*36e5,created:serverTimestamp()});return r.id},
  async challenges(){const u=auth.currentUser;const r=await getDocs(query(collection(db,"challenges"),where("players","array-contains",u.uid),limit(60)));return r.docs.map(d=>({id:d.id,...d.data()}))},
@@ -51,5 +54,5 @@ window.Cloud={ready:true,
  async reset(m){try{await sendPasswordResetEmail(auth,m);return""}catch(e){return err(e)}},
  async logout(){await signOut(auth);status=""},
  async remove(){const u=auth.currentUser;try{await deleteDoc(doc(db,"users",u.uid));await deleteDoc(doc(db,"board",u.uid)).catch(()=>{});await deleteDoc(doc(db,"weekly",window.weekId(),"players",u.uid)).catch(()=>{});await deleteDoc(doc(db,"members",u.uid));await deleteUser(u);return""}catch(e){return err(e)}}};
-onAuthStateChanged(auth,async u=>{window.CU=u;window.CUready=true;if(u)await pull(u);window.render&&window.render();if(u&&window.loadCh)window.loadCh(true)});
+onAuthStateChanged(auth,async u=>{window.CU=u;window.CUready=true;if(u)await pull(u);window.render&&window.render();if(u&&window.loadCh)window.loadCh(true);if(u&&window.checkReward)window.checkReward()});
 window.dispatchEvent(new Event("cloud-ready"));
