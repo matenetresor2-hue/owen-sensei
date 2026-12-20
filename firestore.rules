@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function connecte() { return request.auth != null; }
+    function proprio(uid) { return connecte() && request.auth.uid == uid; }
+    function valide() {
+      let d = request.resource.data;
+      return d.pseudo is string && d.pseudo.size() >= 2 && d.pseudo.size() <= 16
+        && d.total is int && d.total >= 0 && d.total <= 500000
+        && d.weekPts is int && d.weekPts >= 0 && d.weekPts <= 50000
+        && d.streak is int && d.streak >= 0 && d.streak <= 5000
+        && d.public is bool
+        && d.data is string && d.data.size() < 30000;
+    }
+    match /users/{uid} {
+      allow read: if connecte() && (resource.data.public == true || request.auth.uid == uid);
+      allow create: if proprio(uid) && valide() && request.resource.data.total <= 50000;
+      allow update: if proprio(uid) && valide()
+        && request.resource.data.total >= resource.data.total
+        && request.resource.data.total - resource.data.total <= 5000;
+      allow delete: if proprio(uid);
+    }
+    match /members/{uid} {
+      allow read: if connecte();
+      allow create: if proprio(uid);
+      allow delete: if proprio(uid);
+    }
+    match /{autre=**} { allow read, write: if false; }
+  }
+}

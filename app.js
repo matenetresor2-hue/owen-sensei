@@ -6,12 +6,13 @@ const K="owensensei_v1";
 let S,CFG={mois:"",codes:[],chaine:"#",groupe:"#",message:""};
 const today=()=>new Date().toISOString().slice(0,10);
 function load(){try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
- S=Object.assign({name:"Otaku",pts:0,total:0,streak:0,last:"",done:{},owned:["cat"],eq:{mascot:"cat",badge:"",frame:"",bg:""},prem:"",daily:"",best:{}},S||{})}
-function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+ S=Object.assign({name:"Otaku",pts:0,total:0,streak:0,last:"",done:{},owned:["cat"],eq:{mascot:"cat",badge:"",frame:"",bg:""},prem:"",daily:"",best:{},public:true,wk:"",wp:0},S||{})}
+function save(skip){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(!skip&&window.Cloud&&Cloud.schedule)Cloud.schedule()}
+function weekId(){const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 async function loadCfg(){try{const r=await fetch("config.json?"+Date.now());CFG=await r.json();localStorage.setItem(K+"_cfg",JSON.stringify(CFG))}catch(e){try{CFG=JSON.parse(localStorage.getItem(K+"_cfg"))||CFG}catch(_){}}}
 const isPrem=()=>!!S.prem&&S.prem===CFG.mois;
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
-function add(n){n=Math.round(n*(isPrem()?1.5:1));S.pts+=n;S.total+=n;save();return n}
+function add(n){n=Math.round(n*(isPrem()?1.5:1));const w=weekId();if(S.wk!==w){S.wk=w;S.wp=0}S.wp+=n;S.pts+=n;S.total+=n;save();return n}
 function rank(){let r=RANKS[0],nx=null;for(let i=0;i<RANKS.length;i++){if(S.total>=RANKS[i][1]){r=RANKS[i];nx=RANKS[i+1]||null}}return{r,nx}}
 function streakTick(){const t=today();if(S.last===t)return;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.streak=S.last===y?S.streak+1:1;S.last=t;let b=Math.min(S.streak*5,50);if(S.streak%7===0)b+=100;const g=add(b);save();toast("🔥 Série de "+S.streak+" jour(s) ! +"+g+" pts")}
 function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
@@ -83,7 +84,7 @@ function equip(id){const x=item(id);S.eq[x[0]]=S.eq[x[0]]===id&&x[0]!=="mascot"?
 function vMe(){const b=S.eq.badge&&item(S.eq.badge);const{r}=rank();
  return topbar()+`<div class="hero" style="${bgStyle()}"><div class="avatar" style="${frameStyle()}">${mascotEmoji()}</div><h2>${esc(S.name)} ${b?b[3]:""}</h2><span class="pill">${r[0]}</span> ${isPrem()?'<span class="pill">💎 Premium</span>':""}
  <p>${S.total} points gagnés au total</p></div>
- <div class="card"><b>Ton pseudo</b><input style="text-transform:none" maxlength="16" value="${esc(S.name)}" onchange="S.name=this.value||'Otaku';save();render()"></div>
+ ${vAccount()}<div class="card"><b>Ton pseudo</b><input style="text-transform:none" maxlength="16" value="${esc(S.name)}" onchange="setName(this.value)"></div>
  <div class="card"><b>💾 Sauvegarde</b><p style="font-size:13px">Copie ce code pour garder ta progression si tu changes de téléphone.</p>
  <textarea id="sv" readonly>${exportCode()}</textarea><button class="btn b sm" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#sv').value);toast('Copié !')">Copier</button>
  <p style="font-size:13px">Restaurer :</p><textarea id="rs" placeholder="Colle ton code ici"></textarea><button class="btn g sm" onclick="if(importCode($('#rs').value)){toast('Restauré !');render()}else toast('Code invalide')">Restaurer</button></div>
@@ -96,6 +97,31 @@ function vPrem(){return`<button class="btn w sm" onclick="go('home')">← Retour
  <small>Avantages : leçons héros, émotions, école, objets exclusifs, points ×1,5.</small></div>`}
 function tryCode(){const c=$("#code").value;if(!c.trim())return;
  if(CFG.codes.includes(H(c))){S.prem=CFG.mois;save();toast("💎 Premium activé !");go("home")}else toast("Code incorrect ou expiré")}
+// ===== COMPTE =====
+function setName(v){v=v.trim();if(v.length<2){toast("Pseudo trop court (2 minimum)");return render()}S.name=v.slice(0,16);save();render()}
+let authMode="login",authMsg="";
+function vAccount(){
+ if(!window.Cloud)return`<div class="card"><b>☁️ Compte</b><p style="font-size:13px">Le compte en ligne n'est pas disponible (pas d'internet ?). Ta progression reste sur ce téléphone.</p></div>`;
+ const u=Cloud.user();
+ if(u)return`<div class="card"><b>☁️ Connecté</b><p style="font-size:13px;margin:.3em 0">${esc(u.email||"")}</p><p style="font-size:13px;margin:.3em 0">${esc(Cloud.status())}</p>
+ <label style="font-size:14px"><input type="checkbox" style="width:auto" ${S.public!==false?"checked":""} onchange="S.public=this.checked;save();render()"> Afficher mon profil dans le classement</label><br>
+ <button class="btn w sm" onclick="Cloud.logout().then(render)">Se déconnecter</button> <button class="btn w sm" onclick="delAcc()">Supprimer mon compte</button>
+ <br><a href="confidentialite.html" style="font-size:12px">Confidentialité</a></div>`;
+ return`<div class="card"><b>☁️ Compte Owen Sensei</b><p style="font-size:13px;margin:.3em 0">Connecte-toi pour sauvegarder ta progression en ligne et rejoindre la communauté.</p>
+ <button class="btn w" onclick="doGoogle()">🔵 Continuer avec Google</button>
+ <input id="em" type="email" style="text-transform:none;margin:4px 0" placeholder="E-mail"><input id="pw" type="password" style="text-transform:none;margin:4px 0" placeholder="Mot de passe">
+ <button class="btn" onclick="doMail()">${authMode==="login"?"Se connecter":"Créer mon compte"}</button>
+ <p style="font-size:13px;color:#d33;margin:.3em 0">${esc(authMsg)}</p>
+ <button class="btn w sm" onclick="authMode=authMode==='login'?'signup':'login';authMsg='';render()">${authMode==="login"?"Pas de compte ? Créer":"J'ai déjà un compte"}</button> <button class="btn w sm" onclick="doReset()">Mot de passe oublié</button>
+ <br><a href="confidentialite.html" style="font-size:12px">Confidentialité</a></div>`}
+async function doGoogle(){authMsg=await Cloud.google();render()}
+async function doMail(){const m=$("#em").value.trim(),p=$("#pw").value;if(!m||!p){authMsg="Remplis les deux champs";return render()}
+ authMsg=await (authMode==="login"?Cloud.login(m,p):Cloud.signup(m,p));render()}
+async function doReset(){const m=$("#em")&&$("#em").value.trim();if(!m){authMsg="Écris ton e-mail d'abord";return render()}
+ const e=await Cloud.reset(m);authMsg=e||"📧 E-mail de réinitialisation envoyé";render()}
+async function delAcc(){if(!confirm("Supprimer ton compte et ta progression en ligne ? Cette action est définitive."))return;
+ const e=await Cloud.remove();if(e)toast(e);else{toast("Compte supprimé");}render()}
+Object.defineProperty(window,"S",{get:()=>S,set:v=>{S=v}});Object.defineProperty(window,"view",{get:()=>view,set:v=>{view=v}});Object.defineProperty(window,"tab",{get:()=>tab,set:v=>{tab=v}});
 // ===== DÉMARRAGE =====
 load();render();
 loadCfg().then(()=>{render()});
