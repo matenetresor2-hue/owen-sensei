@@ -28,12 +28,12 @@ function importCode(c){try{const o=JSON.parse(decodeURIComponent(escape(atob(c.t
 // ===== VUES =====
 let tab="home",view=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function nav(){const t=[["home","🏠","Accueil"],["learn","📚","Leçons"],["shop","🛍️","Boutique"],["me","👤","Profil"]];
+function nav(){const t=[["home","🏠","Accueil"],["learn","📚","Leçons"],["board","🏆","Classement"],["shop","🛍️","Boutique"],["me","👤","Profil"]];
  $("#nav").innerHTML=t.map(x=>`<button class="${tab===x[0]&&!view?"on":""}" onclick="go('${x[0]}')"><span>${x[1]}</span>${x[2]}</button>`).join("")}
 function go(t){tab=t;view=null;render()}
 function topbar(){const{r}=rank();return`<div class="top"><div class="pill">${r[0]}</div><div class="pill">🔥 ${S.streak}</div><div class="pill">⭐ ${S.pts}</div></div>`}
 function render(){nav();let h="";
- if(view)h=view();else h=({home:vHome,learn:vLearn,shop:vShop,me:vMe})[tab]();
+ if(view)h=view();else h=({home:vHome,learn:vLearn,board:vBoard,shop:vShop,me:vMe})[tab]();
  $("#app").innerHTML=h;window.scrollTo(0,0)}
 function vHome(){const{r,nx}=rank();const pc=nx?Math.min(100,(S.total-r[1])/(nx[1]-r[1])*100):100;
  return topbar()+`<div class="hero" style="${bgStyle()}"><div class="mascot" onclick="say('こんにちは')">${mascotEmoji()}</div><br><div class="bubble">${MSG[Math.floor(Math.random()*MSG.length)]}</div><h2>Owen Sensei</h2><small>Créé par CHRIST OWEN</small></div>
@@ -97,6 +97,35 @@ function vPrem(){return`<button class="btn w sm" onclick="go('home')">← Retour
  <small>Avantages : leçons héros, émotions, école, objets exclusifs, points ×1,5.</small></div>`}
 function tryCode(){const c=$("#code").value;if(!c.trim())return;
  if(CFG.codes.includes(H(c))){S.prem=CFG.mois;save();toast("💎 Premium activé !");go("home")}else toast("Code incorrect ou expiré")}
+// ===== CLASSEMENT =====
+let BK="total",B={rows:null,count:null,my:null,err:"",load:false};
+const rankName=t=>{let n=RANKS[0][0];RANKS.forEach(r=>{if(t>=r[1])n=r[0]});return n};
+function frameOf(id){const f=id&&item(id);if(!f)return"";return f[3]==="rainbow"?"border-image:linear-gradient(135deg,red,orange,yellow,green,blue,violet) 1;border-radius:0":"border-color:"+f[3]}
+function avatarOf(p,sz){const m=item(p.mascot);return`<div class="avatar" style="width:${sz}px;height:${sz}px;font-size:${sz*.55}px;border-width:${Math.max(3,sz/16)}px;${frameOf(p.frame)}">${m?m[3]:"🐱"}</div>`}
+async function loadBoard(){if(!window.Cloud||!Cloud.user())return;B.load=true;B.err="";render();
+ try{const k=BK;const[rows,count]=await Promise.all([Cloud.top(k),Cloud.members()]);B.rows=rows;B.count=count;
+  const mine=k==="week"?(S.wk===weekId()?S.wp||0:0):S.total;B.my=S.public===false?null:await Cloud.rankOf(k,mine)}
+ catch(e){B.err="Impossible de charger le classement. Vérifie ta connexion."}
+ B.load=false;if(tab==="board"&&!view)render()}
+function setBK(k){BK=k;B.rows=null;loadBoard()}
+function vBoard(){
+ if(!window.Cloud)return topbar()+`<h2>🏆 Classement</h2><div class="card">Le classement n'est pas disponible pour le moment (pas d'internet ?).</div>`;
+ if(!Cloud.user())return topbar()+`<h2>🏆 Classement</h2><div class="card" style="text-align:center"><div class="mascot" style="font-size:60px">🏆</div><p>Connecte-toi pour voir le classement et les profils de la communauté.</p><button class="btn" onclick="go('me')">Se connecter</button></div>`;
+ if(!B.rows&&!B.load&&!B.err)setTimeout(loadBoard,0);
+ const f=BK==="week"?"pts":"total",med=["🥇","🥈","🥉"];
+ let h=topbar()+`<h2>🏆 Classement</h2>`;
+ if(B.count!=null)h+=`<div class="card" style="text-align:center">👥 <b>${B.count}</b> otaku${B.count>1?"s":""} inscrit${B.count>1?"s":""}</div>`;
+ h+=`<div style="display:flex;gap:8px"><button class="btn sm ${BK==="total"?"":"w"}" style="flex:1" onclick="setBK('total')">Général</button><button class="btn sm ${BK==="week"?"":"w"}" style="flex:1" onclick="setBK('week')">Cette semaine</button></div>`;
+ if(S.public===false)h+=`<div class="note">Ton profil est masqué : tu n'apparais pas dans le classement. Tu peux le changer dans Profil.</div>`;
+ else if(B.my)h+=`<div class="card" style="text-align:center">Ta position : <b>${B.my}${B.my===1?"er":"e"}</b></div>`;
+ if(B.err)h+=`<div class="card">${esc(B.err)}</div><button class="btn w" onclick="loadBoard()">Réessayer</button>`;
+ else if(!B.rows)h+=`<div class="card" style="text-align:center">Chargement…</div>`;
+ else if(!B.rows.length)h+=`<div class="card" style="text-align:center">Personne dans le classement pour l'instant. Sois le premier !</div>`;
+ else h+=B.rows.map((p,i)=>{const b=p.badge&&item(p.badge);return`<div class="card lesson" style="${p.uid===(Cloud.user()||{}).uid?"outline:3px solid var(--p)":""}" onclick="showP(${i})"><div style="width:34px;font-weight:800;text-align:center">${med[i]||i+1}</div>${avatarOf(p,46)}<div style="flex:1"><b>${esc(p.pseudo)}</b> ${b?b[3]:""}<br><small>${rankName(p.total||0)}</small></div><b>${p[f]||0} pts</b></div>`}).join("");
+ return h}
+function showP(i){const p=B.rows[i];if(!p)return;view=()=>vPlayer(p);render()}
+function vPlayer(p){const b=p.badge&&item(p.badge);const g=p.bg&&item(p.bg);
+ return`<button class="btn w sm" onclick="view=null;render()">← Retour</button><div class="hero" style="${g?"background:"+g[3]:""}">${avatarOf(p,96)}<h2>${esc(p.pseudo)} ${b?b[3]:""}</h2><span class="pill">${rankName(p.total||0)}</span><p>${p.total!=null?p.total+" points au total":""}</p><p>🔥 Série : ${p.streak||0} jour(s)</p></div>`}
 // ===== COMPTE =====
 function setName(v){v=v.trim();if(v.length<2){toast("Pseudo trop court (2 minimum)");return render()}S.name=v.slice(0,16);save();render()}
 let authMode="login",authMsg="";

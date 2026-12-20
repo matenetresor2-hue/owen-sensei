@@ -13,11 +13,32 @@ service cloud.firestore {
         && d.data is string && d.data.size() < 30000;
     }
     match /users/{uid} {
-      allow read: if connecte() && (resource.data.public == true || request.auth.uid == uid);
+      allow read: if proprio(uid);
       allow create: if proprio(uid) && valide() && request.resource.data.total <= 50000;
       allow update: if proprio(uid) && valide()
         && request.resource.data.total >= resource.data.total
         && request.resource.data.total - resource.data.total <= 5000;
+      allow delete: if proprio(uid);
+    }
+    function pubOk() {
+      let d = request.resource.data;
+      return d.pseudo is string && d.pseudo.size() >= 2 && d.pseudo.size() <= 16
+        && d.streak is int && d.streak >= 0 && d.streak <= 5000
+        && d.mascot is string && d.badge is string && d.frame is string && d.bg is string;
+    }
+    match /board/{uid} {
+      allow read: if connecte();
+      allow create: if proprio(uid) && pubOk() && request.resource.data.total is int
+        && request.resource.data.total >= 0 && request.resource.data.total <= 50000;
+      allow update: if proprio(uid) && pubOk() && request.resource.data.total is int
+        && request.resource.data.total >= resource.data.total
+        && request.resource.data.total - resource.data.total <= 5000;
+      allow delete: if proprio(uid);
+    }
+    match /weekly/{wk}/players/{uid} {
+      allow read: if connecte();
+      allow create, update: if proprio(uid) && pubOk() && request.resource.data.pts is int
+        && request.resource.data.pts >= 0 && request.resource.data.pts <= 50000;
       allow delete: if proprio(uid);
     }
     match /members/{uid} {
