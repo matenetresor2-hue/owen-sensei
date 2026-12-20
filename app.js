@@ -82,14 +82,16 @@ function buy(id){const x=item(id);if(x[6]&&!isPrem()){view=vPrem;return render()
  S.pts-=x[4];S.owned.push(id);S.eq[x[0]]=id;save();toast("Acheté ! 🎉");render()}
 function equip(id){const x=item(id);S.eq[x[0]]=S.eq[x[0]]===id&&x[0]!=="mascot"?"":id;save();render()}
 function vMe(){const b=S.eq.badge&&item(S.eq.badge);const{r}=rank();
- return topbar()+`<div class="hero" style="${bgStyle()}"><div class="avatar" style="${frameStyle()}">${mascotEmoji()}</div><h2>${esc(S.name)} ${b?b[3]:""}</h2><span class="pill">${r[0]}</span> ${isPrem()?'<span class="pill">💎 Premium</span>':""}
+ return topbar()+`<div class="hero" style="position:relative;${bgStyle()}"><button class="gear" aria-label="Paramètres" onclick="view=vSettings;render()">⚙️</button><div class="avatar" style="${frameStyle()}">${mascotEmoji()}</div><h2>${esc(S.name)} ${b?b[3]:""}</h2><span class="pill">${r[0]}</span> ${isPrem()?'<span class="pill">💎 Premium</span>':""}
  <p>${S.total} points gagnés au total</p></div>
+ <button class="btn w" onclick="view=vPrem;render()">💎 Code premium</button>
+ <div class="card" style="text-align:center"><b>Owen Sensei</b><br><small>Créé par CHRIST OWEN</small><br><a class="btn b sm" href="${CFG.chaine}" target="_blank">Chaîne</a> <a class="btn g sm" href="${CFG.groupe}" target="_blank">Groupe</a></div>`}
+function vSettings(){
+ return`<button class="btn w sm" onclick="view=null;render()">← Retour</button><h2>⚙️ Paramètres</h2>
  ${vAccount()}<div class="card"><b>Ton pseudo</b><input style="text-transform:none" maxlength="16" value="${esc(S.name)}" onchange="setName(this.value)"></div>
  <div class="card"><b>💾 Sauvegarde</b><p style="font-size:13px">Copie ce code pour garder ta progression si tu changes de téléphone.</p>
  <textarea id="sv" readonly>${exportCode()}</textarea><button class="btn b sm" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#sv').value);toast('Copié !')">Copier</button>
- <p style="font-size:13px">Restaurer :</p><textarea id="rs" placeholder="Colle ton code ici"></textarea><button class="btn g sm" onclick="if(importCode($('#rs').value)){toast('Restauré !');render()}else toast('Code invalide')">Restaurer</button></div>
- <button class="btn w" onclick="view=vPrem;render()">💎 Code premium</button>
- <div class="card" style="text-align:center"><b>Owen Sensei</b><br><small>Créé par CHRIST OWEN</small><br><a class="btn b sm" href="${CFG.chaine}" target="_blank">Chaîne</a> <a class="btn g sm" href="${CFG.groupe}" target="_blank">Groupe</a></div>`}
+ <p style="font-size:13px">Restaurer :</p><textarea id="rs" placeholder="Colle ton code ici"></textarea><button class="btn g sm" onclick="if(importCode($('#rs').value)){toast('Restauré !');render()}else toast('Code invalide')">Restaurer</button></div>`}
 function vPrem(){return`<button class="btn w sm" onclick="go('home')">← Retour</button><div class="hero"><div class="mascot">💎</div><h2>Premium</h2>
  <p>${isPrem()?"Tu es déjà membre ce mois-ci. Merci ! 💖":"Rejoins la chaîne et le groupe WhatsApp, récupère le code du mois et saisis-le ci-dessous."}</p></div>
  <a class="btn b" href="${CFG.chaine}" target="_blank">📢 Rejoindre la chaîne</a><a class="btn g" href="${CFG.groupe}" target="_blank">👥 Rejoindre le groupe</a>

@@ -6,7 +6,7 @@ const app=initializeApp({apiKey:"AIzaSyCGYTlvc5I54ScRxwgE3l67PMiYNStKAEY",authDo
 const auth=getAuth(app),db=getFirestore(app);auth.languageCode="fr";
 const err=e=>({"auth/invalid-credential":"E-mail ou mot de passe incorrect","auth/wrong-password":"Mot de passe incorrect","auth/user-not-found":"Compte introuvable","auth/email-already-in-use":"Cet e-mail a déjà un compte","auth/weak-password":"Mot de passe trop court (6 caractères minimum)","auth/invalid-email":"E-mail invalide","auth/popup-closed-by-user":"Connexion annulée","auth/network-request-failed":"Pas de connexion internet","auth/too-many-requests":"Trop d'essais, réessaie plus tard","auth/requires-recent-login":"Reconnecte-toi puis réessaie"}[e&&e.code]||"Erreur : "+(e&&e.code||e));
 let timer=null,status="";
-const setStatus=s=>{status=s;window.render&&!window.view&&window.tab==="me"&&window.render()};
+const setStatus=s=>{status=s;window.render&&window.view===window.vSettings&&window.render()};
 async function push(){const u=auth.currentUser;if(!u)return;
  try{const S=window.S;const wk=window.weekId();
   await setDoc(doc(db,"users",u.uid),{pseudo:String(S.name).slice(0,16),total:S.total,weekId:S.wk===wk?S.wk:wk,weekPts:S.wk===wk?(S.wp||0):0,streak:S.streak,mascot:S.eq.mascot,badge:S.eq.badge||"",frame:S.eq.frame||"",bg:S.eq.bg||"",public:S.public!==false,data:JSON.stringify(S),updatedAt:serverTimestamp()});
