@@ -12,11 +12,12 @@ async function push(){const u=auth.currentUser;if(!u)return;
   await setDoc(doc(db,"users",u.uid),{pseudo:String(S.name).slice(0,16),total:S.total,weekId:S.wk===wk?S.wk:wk,weekPts:S.wk===wk?(S.wp||0):0,streak:S.streak,mascot:S.eq.mascot,badge:S.eq.badge||"",frame:S.eq.frame||"",bg:S.eq.bg||"",public:S.public!==false,data:JSON.stringify(S),updatedAt:serverTimestamp()});
   const pub={pseudo:String(S.name).slice(0,16),streak:S.streak,mascot:S.eq.mascot,badge:S.eq.badge||"",frame:S.eq.frame||"",bg:S.eq.bg||""};
   const wp=S.wk===wk?(S.wp||0):0;
-  if(S.public!==false){await setDoc(doc(db,"board",u.uid),{...pub,total:S.total,updatedAt:serverTimestamp()});
+  if(S.public!==false&&!S.banned){await setDoc(doc(db,"board",u.uid),{...pub,total:S.total,updatedAt:serverTimestamp()});
    await setDoc(doc(db,"weekly",wk,"players",u.uid),{...pub,pts:wp,updatedAt:serverTimestamp()})}
   else{await deleteDoc(doc(db,"board",u.uid)).catch(()=>{});await deleteDoc(doc(db,"weekly",wk,"players",u.uid)).catch(()=>{})}
   setStatus("✅ Sauvegardé en ligne")}catch(e){setStatus("⚠️ Sauvegarde impossible (hors ligne ?)")}}
-async function pull(u){try{const r=await getDoc(doc(db,"users",u.uid));const S=window.S;
+async function pull(u){try{const S=window.S;S.banned=false;try{S.banned=(await getDoc(doc(db,"banned",u.uid))).exists()}catch(_){}
+  const r=await getDoc(doc(db,"users",u.uid));
   if(r.exists()){let c={};try{c=JSON.parse(r.data().data)}catch(_){}
    if((c.total||0)>=S.total){Object.assign(S,c);window.save(true);window.toast("☁️ Progression récupérée !")}
    else{window.toast("☁️ Ta progression de ce téléphone est envoyée");await push()}}
@@ -27,6 +28,13 @@ window.Cloud={ready:true,
  user:()=>auth.currentUser,status:()=>status,
  schedule(){if(!auth.currentUser)return;clearTimeout(timer);timer=setTimeout(push,4000)},
  push,
+ async report(uid,pseudo,why){const u=auth.currentUser;try{await setDoc(doc(db,"reports",u.uid+"_"+uid),{target:uid,pseudo:String(pseudo).slice(0,16),by:u.uid,why:String(why).slice(0,40),at:serverTimestamp()});return""}catch(e){return e&&e.code==="permission-denied"?"Déjà signalé (merci !)":err(e)}},
+ async reports(){const r=await getDocs(query(collection(db,"reports"),orderBy("at","desc"),limit(50)));return r.docs.map(d=>({id:d.id,...d.data()}))},
+ async dismiss(id){await deleteDoc(doc(db,"reports",id))},
+ async ban(uid,pseudo){await setDoc(doc(db,"banned",uid),{pseudo:String(pseudo).slice(0,16),at:serverTimestamp()});
+  await deleteDoc(doc(db,"board",uid)).catch(()=>{});await deleteDoc(doc(db,"weekly",window.weekId(),"players",uid)).catch(()=>{})},
+ async unban(uid){await deleteDoc(doc(db,"banned",uid))},
+ async bans(){const r=await getDocs(query(collection(db,"banned"),limit(100)));return r.docs.map(d=>({id:d.id,...d.data()}))},
  async top(kind){const wk=window.weekId();const col=kind==="week"?collection(db,"weekly",wk,"players"):collection(db,"board");
   const f=kind==="week"?"pts":"total";const r=await getDocs(query(col,orderBy(f,"desc"),limit(50)));
   return r.docs.map(d=>({uid:d.id,...d.data()}))},

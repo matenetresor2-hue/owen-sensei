@@ -89,6 +89,7 @@ function vMe(){const b=S.eq.badge&&item(S.eq.badge);const{r}=rank();
  <div class="card" style="text-align:center"><b>Owen Sensei</b><br><small>Créé par CHRIST OWEN</small><br><a class="btn b sm" href="${CFG.chaine}" target="_blank">Chaîne</a> <a class="btn g sm" href="${CFG.groupe}" target="_blank">Groupe</a></div>`}
 function vSettings(){
  return`<button class="btn w sm" onclick="view=null;render()">← Retour</button><h2>⚙️ Paramètres</h2>
+ ${isAdm()?`<button class="btn y" onclick="MOD.rep=null;view=vMod;render()">🛠️ Modération</button>`:""}${window.Cloud&&Cloud.user()&&S.banned?`<div class="note">Ton profil est masqué du classement par la modération.</div>`:""}
  ${window.Cloud&&Cloud.user()?vAccount():`<div class="card"><b>☁️ Compte</b><p style="font-size:13px;margin:.3em 0">Tu n'es pas connecté. La connexion se trouve dans l'onglet Profil.</p><button class="btn w sm" onclick="go('me')">Aller au Profil</button></div>`}<div class="card"><b>Ton pseudo</b><input style="text-transform:none" maxlength="16" value="${esc(S.name)}" onchange="setName(this.value)"></div>
  <div class="card"><b>💾 Sauvegarde</b><p style="font-size:13px">Copie ce code pour garder ta progression si tu changes de téléphone.</p>
  <textarea id="sv" readonly>${exportCode()}</textarea><button class="btn b sm" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#sv').value);toast('Copié !')">Copier</button>
@@ -128,7 +129,28 @@ function vBoard(){
  return h}
 function showP(i){const p=B.rows[i];if(!p)return;view=()=>vPlayer(p);render()}
 function vPlayer(p){const b=p.badge&&item(p.badge);const g=p.bg&&item(p.bg);
- return`<button class="btn w sm" onclick="view=null;render()">← Retour</button><div class="hero" style="${g?"background:"+g[3]:""}">${avatarOf(p,96)}<h2>${esc(p.pseudo)} ${b?b[3]:""}</h2><span class="pill">${rankName(p.total||0)}</span><p>${p.total!=null?p.total+" points au total":""}</p><p>🔥 Série : ${p.streak||0} jour(s)</p></div>`}
+ return`<button class="btn w sm" onclick="view=null;render()">← Retour</button><div class="hero" style="${g?"background:"+g[3]:""}">${avatarOf(p,96)}<h2>${esc(p.pseudo)} ${b?b[3]:""}</h2><span class="pill">${rankName(p.total||0)}</span><p>${p.total!=null?p.total+" points au total":""}</p><p>🔥 Série : ${p.streak||0} jour(s)</p></div>
+ ${p.uid&&Cloud.user()&&p.uid!==Cloud.user().uid?`<button class="btn w" onclick="reportP('${p.uid}','${esc(p.pseudo).replace(/'/g,"")}')">🚩 Signaler ce joueur</button>`:""}`}
+async function reportP(uid,ps){const why=prompt("Pourquoi signaler ce joueur ?\n1 = Pseudo inapproprié\n2 = Triche\n3 = Autre\n(écris 1, 2 ou 3)");
+ const m={"1":"Pseudo inapproprié","2":"Triche","3":"Autre"}[(why||"").trim()];if(!m)return;
+ const e=await Cloud.report(uid,ps,m);toast(e||"🚩 Signalement envoyé, merci !")}
+// ===== MODÉRATION (réservée au créateur) =====
+const ADMIN="matenetresor2@gmail.com";
+const isAdm=()=>window.Cloud&&Cloud.user()&&(Cloud.user().email||"").toLowerCase()===ADMIN;
+let MOD={rep:null,bans:null,err:""};
+async function loadMod(){try{MOD.err="";[MOD.rep,MOD.bans]=await Promise.all([Cloud.reports(),Cloud.bans()])}catch(e){MOD.err="Erreur de chargement (règles publiées ?)"}if(view===vMod)render()}
+function vMod(){if(!isAdm())return`<button class="btn w sm" onclick="view=vSettings;render()">← Retour</button><p>Accès réservé.</p>`;
+ if(!MOD.rep&&!MOD.err)setTimeout(loadMod,0);
+ let h=`<button class="btn w sm" onclick="view=vSettings;render()">← Retour</button><h2>🛠️ Modération</h2>`;
+ if(MOD.err)return h+`<div class="card">${esc(MOD.err)}</div><button class="btn w" onclick="MOD.rep=null;loadMod()">Réessayer</button>`;
+ if(!MOD.rep)return h+`<div class="card">Chargement…</div>`;
+ h+=`<h3>Signalements (${MOD.rep.length})</h3>`+(MOD.rep.length?MOD.rep.map((r,i)=>`<div class="card"><b>${esc(r.pseudo)}</b><br><small>Motif : ${esc(r.why)}</small><br><button class="btn y sm" onclick="modBan(${i})">🚫 Masquer</button> <button class="btn w sm" onclick="modIgn(${i})">Ignorer</button></div>`).join(""):`<div class="card">Aucun signalement 🎉</div>`);
+ h+=`<h3>Joueurs masqués (${MOD.bans.length})</h3>`+(MOD.bans.length?MOD.bans.map((b,i)=>`<div class="card"><b>${esc(b.pseudo||"?")}</b> <button class="btn g sm" onclick="modUn(${i})">Rétablir</button></div>`).join(""):`<div class="card">Aucun joueur masqué</div>`);
+ return h}
+async function modBan(i){const r=MOD.rep[i];if(!confirm("Masquer "+r.pseudo+" du classement ?"))return;
+ try{await Cloud.ban(r.target,r.pseudo);for(const x of MOD.rep.filter(x=>x.target===r.target))await Cloud.dismiss(x.id);toast("Joueur masqué")}catch(e){toast("Erreur")}MOD.rep=null;loadMod()}
+async function modIgn(i){try{await Cloud.dismiss(MOD.rep[i].id)}catch(e){toast("Erreur")}MOD.rep=null;loadMod()}
+async function modUn(i){try{await Cloud.unban(MOD.bans[i].id);toast("Rétabli")}catch(e){toast("Erreur")}MOD.rep=null;loadMod()}
 // ===== COMPTE =====
 function setName(v){v=v.trim();if(v.length<2){toast("Pseudo trop court (2 minimum)");return render()}S.name=v.slice(0,16);save();render()}
 let authMode="login",authMsg="";

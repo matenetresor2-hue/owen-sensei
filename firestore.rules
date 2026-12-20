@@ -2,6 +2,8 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function connecte() { return request.auth != null; }
+    function admin() { return connecte() && request.auth.token.email == 'matenetresor2@gmail.com' && request.auth.token.email_verified == true; }
+    function banni() { return exists(/databases/$(database)/documents/banned/$(request.auth.uid)); }
     function proprio(uid) { return connecte() && request.auth.uid == uid; }
     function valide() {
       let d = request.resource.data;
@@ -28,23 +30,35 @@ service cloud.firestore {
     }
     match /board/{uid} {
       allow read: if connecte();
-      allow create: if proprio(uid) && pubOk() && request.resource.data.total is int
+      allow create: if proprio(uid) && !banni() && pubOk() && request.resource.data.total is int
         && request.resource.data.total >= 0 && request.resource.data.total <= 50000;
-      allow update: if proprio(uid) && pubOk() && request.resource.data.total is int
+      allow update: if proprio(uid) && !banni() && pubOk() && request.resource.data.total is int
         && request.resource.data.total >= resource.data.total
         && request.resource.data.total - resource.data.total <= 5000;
-      allow delete: if proprio(uid);
+      allow delete: if proprio(uid) || admin();
     }
     match /weekly/{wk}/players/{uid} {
       allow read: if connecte();
-      allow create, update: if proprio(uid) && pubOk() && request.resource.data.pts is int
+      allow create, update: if proprio(uid) && !banni() && pubOk() && request.resource.data.pts is int
         && request.resource.data.pts >= 0 && request.resource.data.pts <= 50000;
-      allow delete: if proprio(uid);
+      allow delete: if proprio(uid) || admin();
     }
     match /members/{uid} {
       allow read: if connecte();
       allow create: if proprio(uid);
       allow delete: if proprio(uid);
+    }
+    match /reports/{rid} {
+      allow create: if connecte() && !banni() && request.resource.data.by == request.auth.uid
+        && rid == request.auth.uid + '_' + request.resource.data.target
+        && request.resource.data.target is string && request.resource.data.why is string
+        && request.resource.data.why.size() <= 40 && request.resource.data.pseudo is string
+        && request.resource.data.pseudo.size() <= 16;
+      allow read, delete: if admin();
+    }
+    match /banned/{uid} {
+      allow read: if proprio(uid) || admin();
+      allow write: if admin();
     }
     match /{autre=**} { allow read, write: if false; }
   }
