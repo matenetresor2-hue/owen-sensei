@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+ <circle cx="196" cy="210" r="15" fill="#fff" stroke="#7d6a80" stroke-width="4"/>
+ <!-- corps : armure rouge -->
+ <path d="M72 216c-6-34 8-62 56-62s62 28 56 62c-2 12-20 18-56 18s-54-6-56-18z" fill="#fff" stroke="#7d6a80" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M84 168c28 12 60 12 88 0l8 38c-30 14-74 14-104 0z" fill="#d8483f" stroke="#8a2420" stroke-width="3.5" stroke-linejoin="round"/>
+ <path d="M90 182c24 8 52 8 76 0M92 196c22 8 50 8 72 0" stroke="#ffd54a" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <path d="M104 160l24 18 24-18" fill="none" stroke="#8a2420" stroke-width="3.5" stroke-linejoin="round"/>
+ <ellipse cx="92" cy="230" rx="21" ry="11" fill="#fff" stroke="#7d6a80" stroke-width="4"/><ellipse cx="164" cy="230" rx="21" ry="11" fill="#fff" stroke="#7d6a80" stroke-width="4"/>
+ <!-- bokken -->
+ <g transform="rotate(20 72 190)"><rect x="66" y="150" width="9" height="78" rx="4" fill="#c28a52" stroke="#7a4a1e" stroke-width="3"/><rect x="62" y="206" width="17" height="8" rx="3" fill="#7a4a1e"/></g>
+ <ellipse cx="68" cy="194" rx="12" ry="10" fill="#fff" stroke="#7d6a80" stroke-width="3.5"/>
+ <!-- oreilles : une dressée, une pliée -->
+ <path d="M86 78c-16-8-24-40-18-62 6-14 22-12 28 4 6 22 6 44-2 58z" fill="#fff" stroke="#7d6a80" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M84 62c-8-10-10-28-6-40 4-6 10-4 12 4 3 12 2 28-6 36z" fill="#ffb3d1"/>
+ <path d="M170 78c20-6 40-30 44-48 2-12-10-18-20-8-16 14-30 30-30 50z" fill="#fff" stroke="#7d6a80" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M176 66c14-6 26-20 28-30 0-6-6-6-10-2-10 10-18 20-18 32z" fill="#ffb3d1"/>
+ <!-- tête -->
+ <ellipse cx="128" cy="124" rx="74" ry="60" fill="#fff" stroke="#7d6a80" stroke-width="4"/>
+ <!-- bandeau samouraï + croissant -->
+ <path d="M58 92c46-14 94-14 140 0l-3 18c-44-12-90-12-134 0z" fill="#d8483f" stroke="#8a2420" stroke-width="3.5" stroke-linejoin="round"/>
+ <path d="M112 90c4-14 28-14 32 0-6-6-26-6-32 0z" fill="#ffd54a" stroke="#b58a12" stroke-width="2.5" stroke-linejoin="round"/>
+ <!-- visage -->
+ <ellipse cx="96" cy="132" rx="12" ry="15" fill="#3b2a4a"/><ellipse cx="160" cy="132" rx="12" ry="15" fill="#3b2a4a"/>
+ <circle cx="101" cy="125" r="5" fill="#fff"/><circle cx="165" cy="125" r="5" fill="#fff"/><circle cx="92" cy="138" r="2.4" fill="#fff"/><circle cx="156" cy="138" r="2.4" fill="#fff"/>
+ <ellipse cx="72" cy="150" rx="12" ry="7" fill="#ff8fb8" opacity=".6"/><ellipse cx="184" cy="150" rx="12" ry="7" fill="#ff8fb8" opacity=".6"/>
+ <path d="M121 148h14l-7 8z" fill="#ff7a9a" stroke="#c9487f" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M128 156c-2 8-14 9-18 3M128 156c2 8 14 9 18 3" fill="none" stroke="#7d6a80" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

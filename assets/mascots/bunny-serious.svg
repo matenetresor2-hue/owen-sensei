@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+ <defs>
+  <linearGradient id="bf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf6ee"/><stop offset="1" stop-color="#cdc2b4"/></linearGradient>
+  <linearGradient id="ba" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#56627e"/><stop offset="1" stop-color="#262d44"/></linearGradient>
+  <linearGradient id="bk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a3340"/><stop offset="1" stop-color="#1d1822"/></linearGradient>
+ </defs>
+ <g transform="translate(0 10)">
+ <ellipse cx="128" cy="244" rx="58" ry="7" fill="#0003"/>
+ <circle cx="186" cy="206" r="13" fill="#fbf6ee" stroke="#5a4e5a" stroke-width="3"/>
+ <!-- hakama -->
+ <path d="M90 164h76l10 70c-14 6-32 8-48 8s-34-2-48-8z" fill="url(#bk)" stroke="#0e0b12" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M128 172v68" stroke="#0e0b12" stroke-width="2.5" opacity=".7"/>
+ <ellipse cx="98" cy="240" rx="20" ry="8" fill="url(#bf)" stroke="#5a4e5a" stroke-width="3"/><ellipse cx="158" cy="240" rx="20" ry="8" fill="url(#bf)" stroke="#5a4e5a" stroke-width="3"/>
+ <!-- cuirasse + lacets orange -->
+ <path d="M88 108c10-8 24-12 40-12s30 4 40 12l6 58c-14 8-30 12-46 12s-32-4-46-12z" fill="url(#ba)" stroke="#12162a" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M90 120h76M92 134h72M94 148h68M96 162h64" stroke="#e8842a" stroke-width="3.5" stroke-linecap="round"/>
+ <path d="M128 100v76" stroke="#c9a14a" stroke-width="3"/>
+ <path d="M82 170c30 14 62 14 92 0l2 12c-32 16-64 16-96 0z" fill="#8e1f2e" stroke="#4a0e18" stroke-width="3" stroke-linejoin="round"/>
+ <!-- sabre planté, pointe au sol -->
+ <rect x="143" y="146" width="9" height="92" fill="#cfd6e4" stroke="#6a7595" stroke-width="2.5"/><path d="M143 238l4.5 8 4.5-8z" fill="#cfd6e4" stroke="#6a7595" stroke-width="2"/>
+ <rect x="132" y="140" width="31" height="8" rx="3" fill="#c9a14a" stroke="#6e5518" stroke-width="2.5"/>
+ <rect x="143" y="108" width="9" height="34" rx="3" fill="#2a2030" stroke="#000" stroke-width="2"/><path d="M143 116l9 6M143 124l9 6M143 132l9 6" stroke="#e8842a" stroke-width="2"/>
+ <!-- épaulières -->
+ <path d="M70 104c-2-12 6-18 20-16l6 22-20 6z" fill="url(#ba)" stroke="#12162a" stroke-width="3" stroke-linejoin="round"/><path d="M72 118l22-6 2 14-20 6zM74 132l20-6 2 14-18 6z" fill="url(#ba)" stroke="#12162a" stroke-width="2.5" stroke-linejoin="round"/>
+ <path d="M186 104c2-12-6-18-20-16l-6 22 20 6z" fill="url(#ba)" stroke="#12162a" stroke-width="3" stroke-linejoin="round"/><path d="M184 118l-22-6-2 14 20 6zM182 132l-20-6-2 14 18 6z" fill="url(#ba)" stroke="#12162a" stroke-width="2.5" stroke-linejoin="round"/>
+ <!-- bras vers le pommeau -->
+ <path d="M74 138c-4 14 4 26 16 24-4-12 0-24 10-30z" fill="url(#bf)" stroke="#5a4e5a" stroke-width="2.5"/>
+ <path d="M96 118c14 2 36 0 48-12l8 10c-16 16-38 22-58 18z" fill="url(#ba)" stroke="#12162a" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M182 138c4 14-4 26-16 24 4-12 0-24-10-30z" fill="url(#bf)" stroke="#5a4e5a" stroke-width="2.5"/>
+ <path d="M160 118c-6 2-12 0-16-4l-4 8c8 6 18 8 24 6z" fill="url(#ba)" stroke="#12162a" stroke-width="2.5" stroke-linejoin="round"/>
+ <ellipse cx="148" cy="106" rx="13" ry="9" fill="url(#bf)" stroke="#5a4e5a" stroke-width="3"/>
+ <!-- oreilles -->
+ <path d="M100 52c-14-6-22-34-16-50 6-8 18-4 22 8 6 16 6 34-6 42z" fill="url(#bf)" stroke="#5a4e5a" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M98 44c-8-8-10-24-6-32 4-2 8 2 8 6 2 10 2 20-2 26z" fill="#b87a82"/>
+ <path d="M156 52c14-6 24-30 22-46-2-8-14-6-20 4-8 14-10 30-2 42z" fill="url(#bf)" stroke="#5a4e5a" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M170 14l-8 6 6 2-6 6" fill="none" stroke="#3a2e3a" stroke-width="2.5" stroke-linejoin="round"/>
+ <!-- tête -->
+ <path d="M90 72c0-22 16-38 38-38s38 16 38 38c0 22-16 38-38 38S90 94 90 72z" fill="url(#bf)" stroke="#5a4e5a" stroke-width="3.5"/>
+ <!-- bandeau + croissant -->
+ <path d="M90 56c24-8 52-8 76 0l-1 12c-24-8-50-8-74 0z" fill="#8e1f2e" stroke="#4a0e18" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M116 56c2-12 22-12 24 0-6-6-18-6-24 0z" fill="#c9a14a" stroke="#6e5518" stroke-width="2" stroke-linejoin="round"/>
+ <!-- yeux sévères + cicatrice -->
+ <path d="M101 80c4-5 12-5 16 0-4 4-12 4-16 0z" fill="#fff"/><path d="M139 80c4-5 12-5 16 0-4 4-12 4-16 0z" fill="#fff"/>
+ <circle cx="109" cy="80" r="3.4" fill="#1a1020"/><circle cx="147" cy="80" r="3.4" fill="#1a1020"/>
+ <path d="M97 73l22 6M159 73l-22 6" stroke="#2a2030" stroke-width="4" stroke-linecap="round"/>
+ <path d="M147 66l-6 24" stroke="#d98a8a" stroke-width="2.5" stroke-linecap="round"/>
+ <path d="M122 92h12l-6 6z" fill="#b8667a"/><path d="M128 98v3M121 104c4 2 10 2 14 0" stroke="#5a4e5a" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+ </g>
+</svg>

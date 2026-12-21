@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+ <!-- corps : tenue de ninja bleu nuit -->
+ <path d="M66 218c-8-36 6-66 62-66s70 30 62 66c-2 12-22 18-62 18s-60-6-62-18z" fill="#fff" stroke="#3a3a4a" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M72 176c36 14 76 14 112 0l4 18c-40 16-84 16-120 0z" fill="#3b4a86" stroke="#232c55" stroke-width="3.5" stroke-linejoin="round"/>
+ <!-- bras et pattes noirs -->
+ <ellipse cx="70" cy="188" rx="19" ry="26" transform="rotate(14 70 188)" fill="#2c2c3a" stroke="#1a1a22" stroke-width="3.5"/>
+ <ellipse cx="186" cy="188" rx="19" ry="26" transform="rotate(-14 186 188)" fill="#2c2c3a" stroke="#1a1a22" stroke-width="3.5"/>
+ <ellipse cx="94" cy="230" rx="21" ry="11" fill="#2c2c3a" stroke="#1a1a22" stroke-width="3.5"/>
+ <ellipse cx="162" cy="230" rx="21" ry="11" fill="#2c2c3a" stroke="#1a1a22" stroke-width="3.5"/>
+ <!-- oreilles -->
+ <circle cx="56" cy="62" r="26" fill="#2c2c3a" stroke="#1a1a22" stroke-width="4"/><circle cx="200" cy="62" r="26" fill="#2c2c3a" stroke="#1a1a22" stroke-width="4"/>
+ <circle cx="56" cy="64" r="11" fill="#ffb3d1"/><circle cx="200" cy="64" r="11" fill="#ffb3d1"/>
+ <!-- tête -->
+ <ellipse cx="128" cy="112" rx="84" ry="68" fill="#fff" stroke="#3a3a4a" stroke-width="4"/>
+ <!-- taches des yeux -->
+ <path d="M70 108c-2-18 14-30 28-26 12 4 14 26 6 40-8 12-30 8-34-14z" fill="#2c2c3a" stroke="#1a1a22" stroke-width="3"/>
+ <path d="M186 108c2-18-14-30-28-26-12 4-14 26-6 40 8 12 30 8 34-14z" fill="#2c2c3a" stroke="#1a1a22" stroke-width="3"/>
+ <!-- bandeau ninja -->
+ <path d="M46 78c52-20 112-20 164 0l-4 20c-52-16-104-16-156 0z" fill="#3b4a86" stroke="#232c55" stroke-width="3.5" stroke-linejoin="round"/>
+ <circle cx="128" cy="88" r="11" fill="#e8463f" stroke="#8a2420" stroke-width="3"/>
+ <!-- yeux -->
+ <ellipse cx="94" cy="118" rx="9" ry="12" fill="#fff"/><ellipse cx="162" cy="118" rx="9" ry="12" fill="#fff"/>
+ <circle cx="95" cy="120" r="5.5" fill="#1a1a22"/><circle cx="161" cy="120" r="5.5" fill="#1a1a22"/><circle cx="97" cy="117" r="2" fill="#fff"/><circle cx="163" cy="117" r="2" fill="#fff"/>
+ <ellipse cx="128" cy="140" rx="12" ry="8" fill="#2c2c3a"/>
+ <path d="M128 148c-2 9-14 10-18 4M128 148c2 9 14 10 18 4" fill="none" stroke="#3a3a4a" stroke-width="3.5" stroke-linecap="round"/>
+ <ellipse cx="66" cy="150" rx="11" ry="7" fill="#ff8fb8" opacity=".6"/><ellipse cx="190" cy="150" rx="11" ry="7" fill="#ff8fb8" opacity=".6"/>
+</svg>
