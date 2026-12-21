@@ -6,7 +6,7 @@ const K="owensensei_v1";
 let S,CFG={mois:"",codes:[],chaine:"#",groupe:"#",message:""};
 const today=()=>new Date().toISOString().slice(0,10);
 function load(){try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
- S=Object.assign({name:"Otaku",pts:0,total:0,streak:0,last:"",done:{},owned:["cat"],eq:{mascot:"cat",badge:"",frame:"",bg:""},prem:"",daily:"",best:{},public:true,wk:"",wp:0,sound:true,fx:true},S||{})}
+ S=Object.assign({name:"Otaku",pts:0,total:0,streak:0,last:"",done:{},owned:["cat"],eq:{mascot:"cat",badge:"",frame:"",bg:""},prem:"",daily:"",best:{},public:true,wk:"",wp:0,sound:true,fx:true,slots:[],gotGift:{},hconv:{},giftDay:null},S||{});fixSlots()}
 function save(skip){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(!skip&&window.Cloud&&Cloud.schedule)Cloud.schedule()}
 function weekId(){return weekIdFor(new Date())}
 function weekIdFor(d){d=new Date(d);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -44,7 +44,7 @@ function mascotTap(el){FX.sound("meow");el.classList.remove("jump");void el.offs
 function vHome(){const{r,nx}=rank();const pc=nx?Math.min(100,(S.total-r[1])/(nx[1]-r[1])*100):100;
  return topbar()+`<div class="hero" style="${bgStyle()}">${petals()}${isNight()?'<span class="zzz">💤</span>':""}<div class="mascot" onclick="mascotTap(this)">${mascotEmoji()}</div><br><div class="bubble" id="bub">${isNight()?"Il est tard… Owen Sensei dort, mais un petit quiz ?":MSG[Math.floor(Math.random()*MSG.length)]}</div><h2>Owen Sensei</h2><small>Créé par CHRIST OWEN</small></div>
  <div class="card"><b>Grade : ${r[0]}</b>${nx?` <small>→ ${nx[0]} à ${nx[1]} pts</small>`:" 🎉 Grade maximum !"}<div class="bar"><i data-w="${pc}"></i></div></div>
- ${rewardBtn()}${chBtn()}${chatBtn()}<button class="btn y" onclick="daily()">🎯 Défi du jour ${S.daily===today()?"(fait ✅)":"(+50 pts)"}</button>
+ ${rewardBtn()}${chBtn()}${giftBtn()}${chatBtn()}<button class="btn y" onclick="daily()">🎯 Défi du jour ${S.daily===today()?"(fait ✅)":"(+50 pts)"}</button>
  <button class="btn" onclick="go('learn')">📚 Continuer à apprendre</button>
  <div class="card"><b>${isPrem()?"💎 Tu es membre premium !":"💎 Passe en premium"}</b><p style="margin:.4em 0">${esc(CFG.message||"")}</p>
  <a class="btn b sm" href="${CFG.chaine}" target="_blank">📢 Chaîne</a> <a class="btn g sm" href="${CFG.groupe}" target="_blank">👥 Groupe</a>
@@ -81,15 +81,15 @@ function vEnd(){const n=Q.qs.length;let g=0;
 let shopT="mascot";
 function vShop(){const its=SHOP.filter(x=>x[0]===shopT&&(!x[7]||S.owned.includes(x[1])));
  return topbar()+`<h2>Boutique</h2><div style="overflow-x:auto;white-space:nowrap">${Object.entries(TYPES).map(([k,v])=>`<button class="btn sm ${k===shopT?"":"w"}" onclick="shopT='${k}';render()">${v}</button>`).join(" ")}</div>
- <p style="font-size:12px;margin:.4em 0">🎁 Les objets <b>exclusifs</b> se gagnent dans le coffre du classement de la semaine (top 10).</p><div class="grid">${its.map(x=>{const own=S.owned.includes(x[1]);const eq=S.eq[x[0]]===x[1];const lk=x[6]&&!isPrem();
+ <p style="font-size:12px;margin:.4em 0">🎁 Les objets <b>exclusifs</b> se gagnent dans le coffre du classement de la semaine (top 10).</p><div class="grid">${its.map(x=>{const own=S.owned.includes(x[1]);const eq=x[0]==="badge"?(S.slots||[]).includes(x[1]):S.eq[x[0]]===x[1];const lk=x[6]&&!isPrem();
  const vis=x[0]==="frame"?`<div class="avatar" style="width:56px;height:56px;font-size:28px;border-width:5px;${x[3]==="rainbow"?"border-image:linear-gradient(135deg,red,orange,yellow,green,blue,violet) 1;border-radius:0":"border-color:"+x[3]}">🐱</div>`:x[0]==="bg"?`<div style="height:56px;border-radius:14px;background:${x[3]}"></div>`:`<div class="e">${x[3]}</div>`;
- return`<div class="item">${vis}<b>${x[2]}</b><br><span class="tag r-${x[5]}">${x[5]}</span>${x[6]?'<span class="tag">💎</span>':""}<br>${own?`<button class="btn sm ${eq?"g":"b"}" onclick="equip('${x[1]}')">${eq?"✔ Équipé":"Équiper"}</button>`:`<button class="btn sm y" onclick="buy('${x[1]}')">${lk?"🔒 Premium":"⭐ "+x[4]}</button>`}</div>`}).join("")}</div>`}
+ return`<div class="item">${vis}<b>${x[2]}</b><br><span class="tag r-${x[5]}">${x[5]}</span>${x[6]?'<span class="tag">💎</span>':""}<br>${own?`<button class="btn sm ${eq?"g":"b"}" onclick="equip('${x[1]}')">${eq?"✔ Équipé":"Équiper"}</button>`:`<button class="btn sm y" onclick="buy('${x[1]}')">${lk?"🔒 Premium":"⭐ "+x[4]}</button>`}${giftBtns(x)}</div>`}).join("")}</div>`}
 function buy(id){const x=item(id);if(x[6]&&!isPrem()){view=vPrem;return render()}
  if(S.pts<x[4])return toast("Il te manque "+(x[4]-S.pts)+" points");
- S.pts-=x[4];S.owned.push(id);S.eq[x[0]]=id;save();toast("Acheté ! 🎉");FX.sound("coin");FX.burst("big",50);render()}
-function equip(id){FX.sound("tap");const x=item(id);S.eq[x[0]]=S.eq[x[0]]===id&&x[0]!=="mascot"?"":id;save();render()}
+ S.pts-=x[4];S.owned.push(id);if(x[0]==="badge"){fixSlots();const k=S.slots.indexOf("");if(k>=0)S.slots[k]=id;S.eq.badge=S.slots[0]||""}else S.eq[x[0]]=id;save();toast("Acheté ! 🎉");FX.sound("coin");FX.burst("big",50);render()}
+function equip(id){FX.sound("tap");const x=item(id);const on=x[0]==="badge"?(S.slots||[]).includes(id):S.eq[x[0]]===id;if(x[6]&&!isPrem()&&!on)return toast("🔒 Premium requis pour utiliser cet objet");if(x[0]==="badge"){toggleBadge(id);return render()}S.eq[x[0]]=S.eq[x[0]]===id&&x[0]!=="mascot"?"":id;save();render()}
 function vMe(){const b=S.eq.badge&&item(S.eq.badge);const{r}=rank();
- return topbar()+`<div class="hero" style="position:relative;${bgStyle()}"><button class="gear" aria-label="Paramètres" onclick="view=vSettings;render()">⚙️</button><div class="avatar" style="${frameStyle()}">${mascotEmoji()}</div><h2>${esc(S.name)} ${b?b[3]:""}</h2><span class="pill">${r[0]}</span> ${isPrem()?'<span class="pill">💎 Premium</span>':""}
+ return topbar()+`<div class="hero" style="position:relative;${bgStyle()}"><button class="gear" aria-label="Paramètres" onclick="view=vSettings;render()">⚙️</button><div class="avatar" style="${frameStyle()}">${mascotEmoji()}</div>${slotsHTML(S.slots,true)}<h2>${esc(S.name)}</h2><span class="pill">${r[0]}</span> ${isPrem()?'<span class="pill">💎 Premium</span>':""}
  <p>${S.total} points gagnés au total</p></div>
  ${window.Cloud&&window.CUready&&!Cloud.user()?vAccount():""}
  <button class="btn w" onclick="view=vPrem;render()">💎 Code premium</button>
@@ -132,13 +132,13 @@ function vBoard(){
  if(B.err)h+=`<div class="card">${esc(B.err)}</div><button class="btn w" onclick="loadBoard()">Réessayer</button>`;
  else if(!B.rows)h+=`<div class="card" style="text-align:center">Chargement…</div>`;
  else if(!B.rows.length)h+=`<div class="card" style="text-align:center">Personne dans le classement pour l'instant. Sois le premier !</div>`;
- else h+=B.rows.map((p,i)=>{const b=p.badge&&item(p.badge);return`<div class="card lesson" style="${p.uid===(Cloud.user()||{}).uid?"outline:3px solid var(--p)":""}" onclick="showP(${i})"><div style="width:34px;font-weight:800;text-align:center">${med[i]||i+1}</div>${avatarOf(p,46)}<div style="flex:1"><b>${esc(p.pseudo)}</b> ${b?b[3]:""}<br><small>${rankName(p.total||0)}</small></div><b>${p[f]||0} pts</b></div>`}).join("");
+ else h+=B.rows.map((p,i)=>{const b=p.badge&&item(p.badge);return`<div class="card lesson" style="${p.uid===(Cloud.user()||{}).uid?"outline:3px solid var(--p)":""}" onclick="showP(${i})"><div style="width:34px;font-weight:800;text-align:center">${med[i]||i+1}</div>${avatarOf(p,46)}<div style="flex:1"><b>${esc(p.pseudo)}</b><br><small>${rankName(p.total||0)}</small></div><b>${p[f]||0} pts</b></div>`}).join("");
  return h}
 let CURP=null;
 function showP(i){const p=B.rows[i];if(!p)return;CURP=p;view=()=>vPlayer(p);render()}
 function vPlayer(p){const b=p.badge&&item(p.badge);const g=p.bg&&item(p.bg);
- return`<button class="btn w sm" onclick="view=null;render()">← Retour</button><div class="hero" style="${g?"background:"+g[3]:""}">${avatarOf(p,96)}<h2>${esc(p.pseudo)} ${b?b[3]:""}</h2><span class="pill">${rankName(p.total||0)}</span><p>${p.total!=null?p.total+" points au total":""}</p><p>🔥 Série : ${p.streak||0} jour(s)</p></div>
- ${p.uid&&Cloud.user()&&p.uid!==Cloud.user().uid?`<button class="btn" onclick="newCh(CURP)">⚔️ Défier ce joueur</button><button class="btn w" onclick="reportP('${p.uid}','${esc(p.pseudo).replace(/'/g,"")}')">🚩 Signaler ce joueur</button>`:""}`}
+ return`<button class="btn w sm" onclick="view=null;render()">← Retour</button><div class="hero" style="${g?"background:"+g[3]:""}">${avatarOf(p,96)}${slotsHTML(p.badges||(p.badge?[p.badge]:[]),false)}<h2>${esc(p.pseudo)}</h2><span class="pill">${rankName(p.total||0)}</span><p>${p.total!=null?p.total+" points au total":""}</p><p>🔥 Série : ${p.streak||0} jour(s)</p></div>
+ ${p.uid&&Cloud.user()&&p.uid!==Cloud.user().uid?`<button class="btn b" onclick="giftFor('',CURP)">🎁 Offrir un cadeau</button><button class="btn" onclick="newCh(CURP)">⚔️ Défier ce joueur</button><button class="btn w" onclick="reportP('${p.uid}','${esc(p.pseudo).replace(/'/g,"")}')">🚩 Signaler ce joueur</button>`:""}`}
 async function reportP(uid,ps){const why=prompt("Pourquoi signaler ce joueur ?\n1 = Pseudo inapproprié\n2 = Triche\n3 = Autre\n(écris 1, 2 ou 3)");
  const m={"1":"Pseudo inapproprié","2":"Triche","3":"Autre"}[(why||"").trim()];if(!m)return;
  const e=await Cloud.report(uid,ps,m);toast(e||"🚩 Signalement envoyé, merci !")}

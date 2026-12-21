@@ -30,7 +30,7 @@ function drawMsgs(){const el=$("#msgs");if(!el)return;updInput();
  const l=(CHT.msgs||[]).filter(m=>!m.expireAt||(m.expireAt.toMillis?m.expireAt.toMillis():now+1)>now);
  const atBottom=el.scrollHeight-el.scrollTop-el.clientHeight<80;
  el.innerHTML=l.length?l.map(m=>{const mine=m.uid===me,mi=item(m.mascot),b=m.badge&&item(m.badge);
-  return`<div class="cm ${mine?"mine":""}"><div class="cav">${mi?mi[3]:"🐱"}</div><div class="cbd"><div class="chd"><b>${esc(m.pseudo)}</b> ${b?b[3]:""}<small> ${esc(m.rank||"")} · ${hhmm(m.at)}</small>
+  return`<div class="cm ${mine?"mine":""}"><div class="cav">${mi?mi[3]:"🐱"}</div><div class="cbd"><div class="chd"><b>${esc(m.pseudo)}</b><small> ${esc(m.rank||"")} · ${hhmm(m.at)}</small>
   <span class="cact">${!mine?`<button onclick="chatRep('${m.id}')" title="Signaler">🚩</button>`:""}${mine||adm?`<button onclick="chatDel('${m.id}')" title="Supprimer">🗑</button>`:""}${adm&&!mine?`<button onclick="chatMute('${m.uid}','${esc(m.pseudo).replace(/'/g,"")}')" title="Réduire au silence">🔇</button>`:""}</span></div><div>${esc(m.text)}</div></div></div>`}).join(""):`<div style="text-align:center;opacity:.6">Aucun message pour l'instant. Sois le premier !</div>`;
  if(atBottom||!el.dataset.init){el.scrollTop=el.scrollHeight;el.dataset.init=1}}
 async function sendChat(){const i=$("#cmsg"),er=$("#cerr");if(!i)return;const t=i.value;let e=chatCheck(t);

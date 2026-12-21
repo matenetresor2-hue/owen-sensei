@@ -10,7 +10,7 @@ const setStatus=s=>{status=s;window.render&&window.view===window.vSettings&&wind
 async function push(){const u=auth.currentUser;if(!u)return;
  try{const S=window.S;const wk=window.weekId();
   await setDoc(doc(db,"users",u.uid),{pseudo:String(S.name).slice(0,16),total:S.total,weekId:S.wk===wk?S.wk:wk,weekPts:S.wk===wk?(S.wp||0):0,streak:S.streak,mascot:S.eq.mascot,badge:S.eq.badge||"",frame:S.eq.frame||"",bg:S.eq.bg||"",public:S.public!==false,data:JSON.stringify(S),updatedAt:serverTimestamp()});
-  const pub={pseudo:String(S.name).slice(0,16),streak:S.streak,mascot:S.eq.mascot,badge:S.eq.badge||"",frame:S.eq.frame||"",bg:S.eq.bg||""};
+  const pub={pseudo:String(S.name).slice(0,16),streak:S.streak,mascot:S.eq.mascot,badge:(S.slots&&S.slots[0])||"",badges:(S.slots||[]).filter(Boolean).slice(0,6),frame:S.eq.frame||"",bg:S.eq.bg||""};
   const wp=S.wk===wk?(S.wp||0):0;
   if(S.public!==false&&!S.banned){await setDoc(doc(db,"board",u.uid),{...pub,total:S.total,updatedAt:serverTimestamp()});
    await setDoc(doc(db,"weekly",wk,"players",u.uid),{...pub,pts:wp,updatedAt:serverTimestamp()})}
@@ -28,6 +28,9 @@ window.Cloud={ready:true,
  user:()=>auth.currentUser,status:()=>status,
  schedule(){if(!auth.currentUser)return;clearTimeout(timer);timer=setTimeout(push,4000)},
  push,
+ async giftSend(to,item,msg){const u=auth.currentUser;const r=await addDoc(collection(db,"gifts"),{from:u.uid,fromPseudo:String(window.S.name).slice(0,16),to:to.uid,toPseudo:String(to.pseudo).slice(0,16),players:[u.uid,to.uid],item:String(item),msg:String(msg).slice(0,100),status:"pending",refunded:false,exp:Date.now()+7*864e5,created:serverTimestamp()});return r.id},
+ async gifts(){const u=auth.currentUser;const r=await getDocs(query(collection(db,"gifts"),where("players","array-contains",u.uid),limit(100)));return r.docs.map(d=>({id:d.id,...d.data()}))},
+ async giftUpdate(id,data){await updateDoc(doc(db,"gifts",id),data)},
  chatListen(cb){return onSnapshot(query(collection(db,"chat"),orderBy("at","desc"),limit(50)),s=>cb(s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})).reverse()),e=>cb(null,e))},
  async chatSend(m){const u=auth.currentUser;await addDoc(collection(db,"chat"),{uid:u.uid,pseudo:String(window.S.name).slice(0,16),mascot:window.S.eq.mascot,badge:window.S.eq.badge||"",rank:String(m.rank).slice(0,12),text:String(m.text).slice(0,200),at:serverTimestamp(),expireAt:Timestamp.fromMillis(Date.now()+7*864e5)})},
  async chatDelete(id){await deleteDoc(doc(db,"chat",id))},
@@ -66,5 +69,5 @@ window.Cloud={ready:true,
  async reset(m){try{await sendPasswordResetEmail(auth,m);return""}catch(e){return err(e)}},
  async logout(){await signOut(auth);status=""},
  async remove(){const u=auth.currentUser;try{await deleteDoc(doc(db,"users",u.uid));await deleteDoc(doc(db,"board",u.uid)).catch(()=>{});await deleteDoc(doc(db,"weekly",window.weekId(),"players",u.uid)).catch(()=>{});await deleteDoc(doc(db,"members",u.uid));await deleteUser(u);return""}catch(e){return err(e)}}};
-onAuthStateChanged(auth,async u=>{window.CU=u;window.CUready=true;if(u)await pull(u);window.render&&window.render();if(u&&window.loadCh)window.loadCh(true);if(u&&window.checkReward)window.checkReward()});
+onAuthStateChanged(auth,async u=>{window.CU=u;window.CUready=true;if(u)await pull(u);window.render&&window.render();if(u&&window.loadCh)window.loadCh(true);if(u&&window.checkReward)window.checkReward();if(u&&window.loadGifts)window.loadGifts(true)});
 window.dispatchEvent(new Event("cloud-ready"));

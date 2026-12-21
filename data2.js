@@ -28,7 +28,13 @@ const SHOP=[
 ["bg","x5","Arène","linear-gradient(135deg,#ff6f6f,#ffb347)",0,"exclusif",false,true],
 ["bg","x6","Galaxie","linear-gradient(135deg,#1b1464,#7b2ff7)",0,"exclusif",false,true],
 ["mascot","x7","Tigre Doré","🐯",0,"exclusif",false,true],
-["mascot","x8","Phénix","🦅",0,"exclusif",false,true]
+["mascot","x8","Phénix","🦅",0,"exclusif",false,true],
+// Badges de générosité (gagnés en offrant des cadeaux, convertibles en points)
+["badge","h1","Premier geste","💌",0,"commun",false,true],
+["badge","h2","Généreux","🎁",0,"rare",false,true],
+["badge","h3","Bienfaiteur","🌟",0,"épique",false,true],
+["badge","h4","Mécène","👑",0,"légendaire",false,true],
+["badge","h5","Ange gardien","😇",0,"mythique",false,true]
 ];
 const TYPES={mascot:"Mascottes",badge:"Badges",frame:"Cadres",bg:"Décors"};
 const TITLES=["Apprenti","Chasseur de kanji","Fan de shōnen","Maître du hiragana","Légende vivante"];

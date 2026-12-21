@@ -26,7 +26,8 @@ service cloud.firestore {
       let d = request.resource.data;
       return d.pseudo is string && d.pseudo.size() >= 2 && d.pseudo.size() <= 16
         && d.streak is int && d.streak >= 0 && d.streak <= 5000
-        && d.mascot is string && d.badge is string && d.frame is string && d.bg is string;
+        && d.mascot is string && d.badge is string && d.frame is string && d.bg is string
+        && (!('badges' in d) || (d.badges is list && d.badges.size() <= 6));
     }
     match /board/{uid} {
       allow read: if connecte();
@@ -138,6 +139,28 @@ service cloud.firestore {
     match /muted/{uid} {
       allow read: if proprio(uid) || admin();
       allow write: if admin();
+    }
+    match /gifts/{gid} {
+      function gdiff(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+      allow read: if connecte() && request.auth.uid in resource.data.players;
+      allow create: if connecte() && !banni() && !muet()
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to != request.auth.uid
+        && request.resource.data.players == [request.auth.uid, request.resource.data.to]
+        && request.resource.data.item is string && request.resource.data.item.size() <= 4
+        && request.resource.data.msg is string && request.resource.data.msg.size() <= 100
+        && request.resource.data.status == 'pending' && request.resource.data.refunded == false
+        && request.resource.data.exp is int
+        && request.resource.data.exp > request.time.toMillis()
+        && request.resource.data.exp <= request.time.toMillis() + 8 * 86400000
+        && request.resource.data.keys().hasOnly(['from', 'fromPseudo', 'to', 'toPseudo', 'players', 'item', 'msg', 'status', 'refunded', 'exp', 'created']);
+      allow update: if connecte() && !banni() && (
+        (request.auth.uid == resource.data.to && resource.data.status == 'pending' && gdiff(['status'])
+          && ((request.resource.data.status == 'accepted' && resource.data.exp > request.time.toMillis()) || request.resource.data.status == 'declined'))
+        || (request.auth.uid == resource.data.from && resource.data.refunded == false && gdiff(['refunded'])
+          && request.resource.data.refunded == true
+          && (resource.data.status == 'declined' || (resource.data.status == 'pending' && resource.data.exp < request.time.toMillis()))));
+      allow delete: if admin();
     }
     match /{autre=**} { allow read, write: if false; }
   }
