@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+ <defs>
+  <linearGradient id="ds" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f9a68"/><stop offset="1" stop-color="#145238"/></linearGradient>
+  <linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d6a4a"/><stop offset="1" stop-color="#0c3324"/></linearGradient>
+  <linearGradient id="db" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8d49a"/><stop offset="1" stop-color="#b59a58"/></linearGradient>
+ </defs>
+ <ellipse cx="128" cy="244" rx="60" ry="7" fill="#0003"/>
+ <!-- ailes déployées -->
+ <path d="M96 112C60 100 28 70 8 24c26 6 44 18 56 34-6-18-4-34 2-48 14 22 30 36 50 46z" fill="url(#dw)" stroke="#06190f" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M160 112c36-12 68-42 88-88-26 6-44 18-56 34 6-18 4-34-2-48-14 22-30 36-50 46z" fill="url(#dw)" stroke="#06190f" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M96 112L30 38M96 112L64 30M160 112l66-74M160 112l32-82" stroke="#06190f" stroke-width="2.5" opacity=".7"/>
+ <!-- queue -->
+ <path d="M150 206c-40 8-66-8-74-30-4-12 10-14 14-4 8 18 30 22 60 14z" fill="url(#ds)" stroke="#06190f" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M76 176l-14-12 6 16z" fill="#c9482a" stroke="#6a1d0c" stroke-width="2.5" stroke-linejoin="round"/>
+ <!-- jambes -->
+ <path d="M96 168h64l10 62c-12 6-26 8-42 8s-30-2-42-8z" fill="url(#ds)" stroke="#06190f" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M128 176v60" stroke="#06190f" stroke-width="2.5" opacity=".6"/>
+ <path d="M86 238c2-8 10-10 20-8l2 10h-22zM148 238l2-10c10-2 18 0 20 8h-22z" fill="url(#ds)" stroke="#06190f" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M90 242v5M98 242v5M106 241v5M150 241v5M158 242v5M166 242v5" stroke="#e8d49a" stroke-width="3.5" stroke-linecap="round"/>
+ <!-- torse écailleux + plastron -->
+ <path d="M86 110c10-10 26-14 42-14s32 4 42 14l8 62c-16 10-34 14-50 14s-34-4-50-14z" fill="url(#ds)" stroke="#06190f" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M104 106c8 6 16 8 24 8s16-2 24-8l6 62c-10 6-20 8-30 8s-20-2-30-8z" fill="url(#db)" stroke="#6a5a2a" stroke-width="2.5" stroke-linejoin="round"/>
+ <path d="M106 122h44M104 136h48M104 150h48M106 164h44" stroke="#8a7a40" stroke-width="2.5" stroke-linecap="round"/>
+ <!-- épaulières à pointes -->
+ <path d="M72 106c-2-12 6-20 20-18l4 26-22 6z" fill="#2a2e38" stroke="#000" stroke-width="3" stroke-linejoin="round"/><path d="M72 92l-8-14 14 6z" fill="#8a909c" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/>
+ <path d="M184 106c2-12-6-20-20-18l-4 26 22 6z" fill="#2a2e38" stroke="#000" stroke-width="3" stroke-linejoin="round"/><path d="M184 92l8-14-14 6z" fill="#8a909c" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/>
+ <!-- bras gauche (en bas) et droit levé avec flamme -->
+ <path d="M80 112c-14 14-16 38-10 56l20-4c-4-14-2-30 8-42z" fill="url(#ds)" stroke="#06190f" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M66 168c-6 4-8 12-4 18 6 0 12-4 14-10zM76 172l2 14c6 0 10-6 8-14z" fill="url(#ds)" stroke="#06190f" stroke-width="2.5" stroke-linejoin="round"/>
+ <path d="M176 112c16 4 28 18 28 40l-18 4c0-14-6-24-18-28z" fill="url(#ds)" stroke="#06190f" stroke-width="3" stroke-linejoin="round"/>
+ <ellipse cx="200" cy="162" rx="14" ry="10" fill="url(#ds)" stroke="#06190f" stroke-width="3"/>
+ <path d="M200 156c-14-8-12-26-2-38 2 10 10 14 8 24 6-4 8-10 6-16 10 10 8 28-12 30z" fill="#ffb347" stroke="#e8602a" stroke-width="2.5" stroke-linejoin="round"/>
+ <path d="M200 154c-6-4-6-12-2-18 2 4 6 6 6 10 2-2 4-4 2-8 5 6 3 14-6 16z" fill="#ffe27a"/>
+ <!-- cornes + ailerons -->
+ <path d="M96 52C84 38 70 24 54 18c8 18 20 36 40 48z" fill="url(#db)" stroke="#6a5a2a" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M160 52c12-14 26-28 42-34-8 18-20 36-40 48z" fill="url(#db)" stroke="#6a5a2a" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M82 84l-24 8 22 8zM174 84l24 8-22 8z" fill="url(#ds)" stroke="#06190f" stroke-width="2.5" stroke-linejoin="round"/>
+ <!-- tête de dragon -->
+ <path d="M88 76c0-24 18-40 40-40s40 16 40 40c0 14-6 24-14 30l-12 12h-28l-12-12c-8-6-14-16-14-30z" fill="url(#ds)" stroke="#06190f" stroke-width="3.5" stroke-linejoin="round"/>
+ <path d="M108 100c6 10 12 14 20 14s14-4 20-14c-6 4-12 6-20 6s-14-2-20-6z" fill="url(#db)"/>
+ <ellipse cx="119" cy="108" rx="3" ry="4" fill="#06190f"/><ellipse cx="137" cy="108" rx="3" ry="4" fill="#06190f"/>
+ <path d="M120 122c4 2 12 2 16 0" stroke="#06190f" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+ <path d="M104 78c6-6 16-6 22 2-6 4-16 4-22-2z" fill="#ffe27a" stroke="#06190f" stroke-width="2.5" stroke-linejoin="round"/>
+ <path d="M152 78c-6-6-16-6-22 2 6 4 16 4 22-2z" fill="#ffe27a" stroke="#06190f" stroke-width="2.5" stroke-linejoin="round"/>
+ <ellipse cx="115" cy="79" rx="2" ry="5" fill="#06190f"/><ellipse cx="141" cy="79" rx="2" ry="5" fill="#06190f"/>
+ <path d="M98 68l30 8M158 68l-30 8" stroke="#06190f" stroke-width="5" stroke-linecap="round"/>
+ <path d="M100 56l-4-8M112 52l-2-10M144 52l2-10M156 56l4-8" stroke="#145238" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

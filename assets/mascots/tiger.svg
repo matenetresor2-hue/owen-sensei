@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+ <!-- queue -->
+ <path d="M178 205c40 6 58-22 46-48-6-13-20-12-18 0 2 14-6 24-30 26z" fill="#ffc23a" stroke="#8a5a10" stroke-width="4" stroke-linejoin="round"/>
+ <!-- corps (kimono blanc + ceinture rose) -->
+ <path d="M70 214c-6-34 8-62 58-62s64 28 58 62c-2 12-20 18-58 18s-56-6-58-18z" fill="#c9302c" stroke="#8a5a10" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M72 196c34 14 78 14 112 0l3 18c-36 14-82 14-118 0z" fill="#e0a82e" stroke="#7a5410" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M112 152l16 26 16-26" fill="none" stroke="#ffe3a8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+ <!-- pattes -->
+ <ellipse cx="92" cy="226" rx="20" ry="11" fill="#ffc23a" stroke="#8a5a10" stroke-width="4"/>
+ <ellipse cx="164" cy="226" rx="20" ry="11" fill="#ffc23a" stroke="#8a5a10" stroke-width="4"/>
+ <!-- oreilles rondes -->
+ <circle cx="62" cy="62" r="26" fill="#ffc23a" stroke="#8a5a10" stroke-width="4"/><circle cx="194" cy="62" r="26" fill="#ffc23a" stroke="#8a5a10" stroke-width="4"/>
+ <circle cx="62" cy="64" r="12" fill="#fff2dc"/><circle cx="194" cy="64" r="12" fill="#fff2dc"/>
+ <!-- tête -->
+ <ellipse cx="128" cy="110" rx="80" ry="68" fill="#ffc23a" stroke="#8a5a10" stroke-width="4"/>
+ <ellipse cx="128" cy="134" rx="46" ry="30" fill="#fff2dc"/>
+ <!-- rayures -->
+ <path d="M128 44v16M112 47l4 14M144 47l-4 14" stroke="#d08a10" stroke-width="5" stroke-linecap="round"/>
+ <!-- rayures + 王 -->
+ <path d="M119 50h18M120 57h16M118 64h20M128 50v14" stroke="#2a1a08" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+ <path d="M70 90l16 8M66 106l18 4M186 90l-16 8M190 106l-18 4M104 54l4 10M152 54l-4 10" stroke="#2a1a08" stroke-width="5" stroke-linecap="round"/>
+ <!-- yeux -->
+ <ellipse cx="96" cy="124" rx="13" ry="16" fill="#3b2a4a"/><ellipse cx="160" cy="124" rx="13" ry="16" fill="#3b2a4a"/>
+ <circle cx="101" cy="117" r="5.5" fill="#fff"/><circle cx="165" cy="117" r="5.5" fill="#fff"/>
+ <circle cx="92" cy="130" r="2.6" fill="#fff"/><circle cx="156" cy="130" r="2.6" fill="#fff"/>
+ <!-- joues -->
+ <ellipse cx="72" cy="146" rx="13" ry="8" fill="#ff8fb8" opacity=".65"/><ellipse cx="184" cy="146" rx="13" ry="8" fill="#ff8fb8" opacity=".65"/>
+ <!-- museau -->
+ <path d="M120 140h16l-8 9z" fill="#ff6f8f" stroke="#7a1612" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M128 149c-2 9-14 10-18 4M128 149c2 9 14 10 18 4" fill="none" stroke="#8a5a10" stroke-width="3.5" stroke-linecap="round"/>
+ <!-- moustaches -->
+ <path d="M54 134l-26-6M54 144l-28 4M56 154l-24 12M202 134l26-6M202 144l28 4M200 154l24 12" stroke="#8a5a10" stroke-width="3" stroke-linecap="round"/>
+</svg>

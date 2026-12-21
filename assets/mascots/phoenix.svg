@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+ <!-- plumes de queue en flamme -->
+ <path d="M128 200c-34 6-58 24-62 52 22-4 40-16 52-30z" fill="#ff7a59" stroke="#a83a20" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M128 200c34 6 58 24 62 52-22-4-40-16-52-30z" fill="#ff7a59" stroke="#a83a20" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M128 204c-12 8-18 26-14 46 10-8 20-24 22-36z" fill="#ffb347" stroke="#e8602a" stroke-width="3.5" stroke-linejoin="round"/>
+ <path d="M128 204c12 8 18 26 14 46-10-8-20-24-22-36z" fill="#ffd54a" stroke="#e8602a" stroke-width="3.5" stroke-linejoin="round"/>
+ <!-- ailes -->
+ <path d="M62 148C30 144 16 120 18 92c14 14 30 18 46 18z" fill="#ff9a4d" stroke="#a83a20" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M194 148c32-4 46-28 44-56-14 14-30 18-46 18z" fill="#ff9a4d" stroke="#a83a20" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M60 138c-16-2-26-12-30-24M196 138c16-2 26-12 30-24" stroke="#a83a20" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <!-- corps rond -->
+ <ellipse cx="128" cy="172" rx="62" ry="58" fill="#ff7a59" stroke="#a83a20" stroke-width="4"/>
+ <ellipse cx="128" cy="186" rx="38" ry="38" fill="#ffd89a"/>
+ <path d="M104 178c8 6 16 8 24 8s16-2 24-8M108 194c6 4 14 6 20 6s14-2 20-6" stroke="#f0a850" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <path d="M104 226v14M96 240h16M152 226v14M144 240h16" stroke="#e0a82e" stroke-width="5" stroke-linecap="round"/>
+ <!-- crête de flammes -->
+ <path d="M128 18c-8 14-16 18-12 36 6-6 10-6 12-14 2 8 6 8 12 14 4-18-4-22-12-36z" fill="#ffd54a" stroke="#e8602a" stroke-width="3.5" stroke-linejoin="round"/>
+ <path d="M102 36c-8 6-14 14-12 30 6-6 10-8 14-8z" fill="#ffb347" stroke="#e8602a" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M154 36c8 6 14 14 12 30-6-6-10-8-14-8z" fill="#ffb347" stroke="#e8602a" stroke-width="3" stroke-linejoin="round"/>
+ <!-- tête -->
+ <ellipse cx="128" cy="104" rx="60" ry="52" fill="#ff7a59" stroke="#a83a20" stroke-width="4"/>
+ <ellipse cx="128" cy="116" rx="40" ry="32" fill="#ffd89a"/>
+ <ellipse cx="98" cy="102" rx="12" ry="15" fill="#2a2140"/><ellipse cx="158" cy="102" rx="12" ry="15" fill="#2a2140"/>
+ <circle cx="103" cy="95" r="5" fill="#fff"/><circle cx="163" cy="95" r="5" fill="#fff"/><circle cx="94" cy="108" r="2.4" fill="#fff"/><circle cx="154" cy="108" r="2.4" fill="#fff"/>
+ <ellipse cx="72" cy="124" rx="11" ry="7" fill="#ff5a8a" opacity=".55"/><ellipse cx="184" cy="124" rx="11" ry="7" fill="#ff5a8a" opacity=".55"/>
+ <path d="M114 118h28l-14 18z" fill="#ffd54a" stroke="#b58a12" stroke-width="3.5" stroke-linejoin="round"/>
+ <path d="M116 124h24" stroke="#b58a12" stroke-width="2.5"/>
+</svg>
