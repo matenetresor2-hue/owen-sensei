@@ -46,7 +46,7 @@ async function loadGifts(quiet){const me=gUid();if(!me)return;if(!quiet){GF.load
 const giftBtn=()=>gUid()?`<button class="btn b" onclick="openGifts()">🎁 Cadeaux${GF.todo?" <b>("+GF.todo+" à ouvrir)</b>":""}</button>`:"";
 function openGifts(){view=vGifts;GF.list=null;render();loadGifts()}
 function gRow(g,me){const it=item(g.item),mine=g.from===me,opp=mine?g.toPseudo:g.fromPseudo;let st="",act="";
- const label=it?it[3]+" "+esc(it[2]):"Objet";
+ const label=it?(it[0]==="mascot"?mascotImg(it[1]):it[3])+" "+esc(it[2]):"Objet";
  if(g.status==="accepted")st=mine?"✅ Accepté":"✅ Reçu";
  else if(g.status==="declined")st=mine?"🚫 Refusé (remboursé)":"🚫 Refusé";
  else if(gExp(g))st="⌛ Expiré"+(mine?" (remboursé)":"");
@@ -65,7 +65,7 @@ function vGifts(){const me=gUid();
 async function acceptGift(id){const g=GF.list.find(x=>x.id===id);if(!g)return;if(gExp(g))return toast("Ce cadeau a expiré");const it=item(g.item);if(!it)return toast("Objet inconnu");
  if(S.owned.includes(it[1]))return toast("Tu as déjà cet objet : refuse le cadeau pour rembourser "+g.fromPseudo);
  try{await Cloud.giftUpdate(id,{status:"accepted"})}catch(e){return toast("Impossible d'accepter (connexion ?)")}
- S.owned.push(it[1]);S.gotGift[it[1]]=1;save();FX.sound("win");FX.burst("big",90);toast("🎁 "+it[3]+" "+it[2]+" reçu !"+(it[6]&&!isPrem()?" (premium requis pour l'utiliser)":""));loadGifts(true).then(()=>{if(view===vGifts)render()})}
+ S.owned.push(it[1]);S.gotGift[it[1]]=1;save();FX.sound("win");FX.burst("big",90);toast("🎁 "+it[2]+" reçu !"+(it[6]&&!isPrem()?" (premium requis pour l'utiliser)":""));loadGifts(true).then(()=>{if(view===vGifts)render()})}
 async function declineGift(id){if(!confirm("Refuser ce cadeau ? L'expéditeur sera remboursé."))return;try{await Cloud.giftUpdate(id,{status:"declined"})}catch(e){toast("Erreur")}loadGifts()}
 // ----- envoyer un cadeau -----
 function giftFor(id,to){GS={item:id||"",to:to||null,msg:"",res:[],qmsg:"",busy:false};view=vGiftNew;render()}

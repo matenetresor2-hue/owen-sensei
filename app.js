@@ -17,8 +17,8 @@ function add(n){const rk0=rank().r[0];n=Math.round(n*(isPrem()?1.5:1));const w=w
 function rank(){let r=RANKS[0],nx=null;for(let i=0;i<RANKS.length;i++){if(S.total>=RANKS[i][1]){r=RANKS[i];nx=RANKS[i+1]||null}}return{r,nx}}
 function streakTick(){const t=today();if(S.last===t)return;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.streak=S.last===y?S.streak+1:1;S.last=t;let b=Math.min(S.streak*5,50);if(S.streak%7===0)b+=100;const g=add(b);save();toast("🔥 Série de "+S.streak+" jour(s) ! +"+g+" pts")}
 function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
-const item=id=>SHOP.find(x=>x[1]===id);
-const mascotEmoji=()=>{const m=item(S.eq.mascot);return m?m[3]:"🐱"};
+const item=id=>SHOP.find(x=>x[1]===id)||virtItem(id);
+const mascotEmoji=()=>mascotImg(S.eq.mascot);
 function frameStyle(){const f=S.eq.frame&&item(S.eq.frame);if(!f)return"";return f[3]==="rainbow"?"border-image:linear-gradient(135deg,red,orange,yellow,green,blue,violet) 1;border-radius:0":"border-color:"+f[3]}
 function bgStyle(){const g=S.eq.bg&&item(S.eq.bg);return g?"background:"+g[3]:""}
 const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
@@ -70,7 +70,7 @@ function daily(){if(S.daily===today())return toast("Défi déjà fait aujourd'hu
  Q={qs:mkQ(it,"phrases"),i:0,ok:0,id:"daily"};view=vQ;render()}
 function vQ(){const q=Q.qs[Q.i];return`<button class="btn w sm" onclick="go('home')">✖ Quitter</button><div style="text-align:center"><span class="mascot" id="qm" style="font-size:54px" onclick="mascotTap(this)">${mascotEmoji()}</span></div><h3>Question ${Q.i+1}/${Q.qs.length}</h3><div class="bar"><i style="width:${Q.i/Q.qs.length*100}%"></i></div>
  <div class="card qcard"><div class="fr">${esc(q.q)}</div></div><div class="opts">${q.o.map((o,n)=>`<button onclick="ans(${n},this)">${esc(o)}</button>`).join("")}</div>`}
-function qReact(good){const m=$("#qm");if(!m)return;const cat=S.eq.mascot==="cat";if(cat)m.textContent=good?"😸":"😿";m.classList.remove("jump","shake");void m.offsetWidth;m.classList.add(good?"jump":"shake");if(good&&FX.fxOn())FX.burst("sakura",14)}
+function qReact(good){const m=$("#qm");if(!m)return;const cat=S.eq.mascot==="cat"&&!m.querySelector("img");if(cat)m.textContent=good?"😸":"😿";m.classList.remove("jump","shake");void m.offsetWidth;m.classList.add(good?"jump":"shake");if(good&&FX.fxOn())FX.burst("sakura",14)}
 function ans(n,el){const q=Q.qs[Q.i];const good=q.o[n]===q.a;const bs=document.querySelectorAll(".opts button");bs.forEach(b=>b.disabled=true);
  bs.forEach((b,k)=>{if(q.o[k]===q.a)b.classList.add("ok")});if(good)Q.ok++;else el.classList.add("no");FX.sound(good?"ok":"no");qReact(good);
  setTimeout(()=>{Q.i++;if(Q.i<Q.qs.length){view=vQ;render()}else{if(Q.ch)finishChallenge();else{view=vEnd;render()}}},900)}
@@ -79,10 +79,11 @@ function vEnd(){const n=Q.qs.length;let g=0;
  save();streakTick();setTimeout(()=>{FX.countUp($("#gain"),g,"+");if(Q.ok>=3){FX.sound("win");FX.burst("big")}else FX.sound("tap")},120);return`<div class="hero"><div class="mascot">${Q.ok>=3?"🎉":"💪"}</div><h2>${Q.ok}/${n}</h2><p>${Q.ok>=3?"Bravo !":"Continue, tu vas y arriver !"}</p><b><span id="gain">+0</span> points</b></div><button class="btn" onclick="go('home')">Retour à l'accueil</button>`}
 // ===== BOUTIQUE / PROFIL / PREMIUM =====
 let shopT="mascot";
-function vShop(){const its=SHOP.filter(x=>x[0]===shopT&&(!x[7]||S.owned.includes(x[1])));
+function vShop(){const its=SHOP.filter(x=>x[0]===shopT&&(!x[7]||S.owned.includes(x[1])||(x[0]==="mascot"&&S.owned.includes(x[1]+"S"))));
  return topbar()+`<h2>Boutique</h2><div style="overflow-x:auto;white-space:nowrap">${Object.entries(TYPES).map(([k,v])=>`<button class="btn sm ${k===shopT?"":"w"}" onclick="shopT='${k}';render()">${v}</button>`).join(" ")}</div>
  <p style="font-size:12px;margin:.4em 0">🎁 Les objets <b>exclusifs</b> se gagnent dans le coffre du classement de la semaine (top 10).</p><div class="grid">${its.map(x=>{const own=S.owned.includes(x[1]);const eq=x[0]==="badge"?(S.slots||[]).includes(x[1]):S.eq[x[0]]===x[1];const lk=x[6]&&!isPrem();
  const vis=x[0]==="frame"?`<div class="avatar" style="width:56px;height:56px;font-size:28px;border-width:5px;${x[3]==="rainbow"?"border-image:linear-gradient(135deg,red,orange,yellow,green,blue,violet) 1;border-radius:0":"border-color:"+x[3]}">🐱</div>`:x[0]==="bg"?`<div style="height:56px;border-radius:14px;background:${x[3]}"></div>`:`<div class="e">${x[3]}</div>`;
+ if(x[0]==="mascot")return vMascotCard(x[1]);
  return`<div class="item">${vis}<b>${x[2]}</b><br><span class="tag r-${x[5]}">${x[5]}</span>${x[6]?'<span class="tag">💎</span>':""}<br>${own?`<button class="btn sm ${eq?"g":"b"}" onclick="equip('${x[1]}')">${eq?"✔ Équipé":"Équiper"}</button>`:`<button class="btn sm y" onclick="buy('${x[1]}')">${lk?"🔒 Premium":"⭐ "+x[4]}</button>`}${giftBtns(x)}</div>`}).join("")}</div>`}
 function buy(id){const x=item(id);if(x[6]&&!isPrem()){view=vPrem;return render()}
  if(S.pts<x[4])return toast("Il te manque "+(x[4]-S.pts)+" points");
@@ -112,7 +113,7 @@ function tryCode(){const c=$("#code").value;if(!c.trim())return;
 let BK="total",B={rows:null,count:null,my:null,err:"",load:false};
 const rankName=t=>{let n=RANKS[0][0];RANKS.forEach(r=>{if(t>=r[1])n=r[0]});return n};
 function frameOf(id){const f=id&&item(id);if(!f)return"";return f[3]==="rainbow"?"border-image:linear-gradient(135deg,red,orange,yellow,green,blue,violet) 1;border-radius:0":"border-color:"+f[3]}
-function avatarOf(p,sz){const m=item(p.mascot);return`<div class="avatar" style="width:${sz}px;height:${sz}px;font-size:${sz*.55}px;border-width:${Math.max(3,sz/16)}px;${frameOf(p.frame)}">${m?m[3]:"🐱"}</div>`}
+function avatarOf(p,sz){const m=item(p.mascot);return`<div class="avatar" style="width:${sz}px;height:${sz}px;font-size:${sz*.55}px;border-width:${Math.max(3,sz/16)}px;${frameOf(p.frame)}">${mascotImg(p.mascot)}</div>`}
 async function loadBoard(){if(!window.Cloud||!Cloud.user())return;B.load=true;B.err="";render();
  try{const k=BK;const[rows,count]=await Promise.all([Cloud.top(k),Cloud.members()]);B.rows=rows;B.count=count;
   const mine=k==="week"?(S.wk===weekId()?S.wp||0:0):S.total;B.my=S.public===false?null:await Cloud.rankOf(k,mine)}
