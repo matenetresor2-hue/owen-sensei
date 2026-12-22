@@ -25,5 +25,5 @@ async function openChest(){if(!RW||RWBusy)return;RWBusy=true;const c=$("#chest")
  let res;
  if(pick.p){const g=add(pick.p);res={emoji:"💰",title:"+"+g+" points !",text:"Le coffre contenait "+pick.p+" points"+(isPrem()?" (bonus premium inclus).":".")}}
  else{const it=item(pick.i);if(S.owned.includes(it[1])){const g=add(150);res={emoji:"💰",title:"+"+g+" points !",text:"Tu avais déjà « "+it[2]+" », il est converti en points."}}
-  else{S.owned.push(it[1]);save();res={emoji:it[0]==="frame"||it[0]==="bg"?"🎨":it[3],title:"Objet exclusif !",text:"Tu as gagné « "+it[2]+" » ! Équipe-le dans la boutique.",item:1}}}
+  else{S.owned.push(it[1]);save();res={emoji:it[0]==="frame"||it[0]==="bg"?"🎨":it[0]==="mascot"?mascotImg(it[1]):it[0]==="badge"?badgeImg(it):it[3],title:"Objet exclusif !",text:"Tu as gagné « "+it[2]+" » ! Équipe-le dans la boutique.",item:1}}}
  S.rewarded=r.wk;save();RW=null;RWBusy=false;FX.sound("rank");FX.burst("big",140);RWO=res;view=vReward;render()}

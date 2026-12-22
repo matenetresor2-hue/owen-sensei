@@ -27,3 +27,5 @@ function buyStyle(id){const x=item(id),b=mBaseItem(id);if(b[6]&&!isPrem()){view=
  const p=priceOf(id);if(S.pts<p)return toast("Il te manque "+(p-S.pts)+" points");
  S.pts-=p;S.owned.push(id);S.eq.mascot=id;save();toast("Acheté ! 🎉");FX.sound("coin");FX.burst("big",50);render()}
 function equipStyle(id){FX.sound("tap");const b=mBaseItem(id);if(b[6]&&!isPrem())return toast("🔒 Premium requis pour utiliser cet objet");S.eq.mascot=id;save();render()}
+/* Icônes des badges (assets/badges/<id>.svg) */
+function badgeImg(x){return`<img class="mi" src="assets/badges/${x[1]}.svg" alt="" onerror="miErr(this)" data-e="${x[3]}">`}

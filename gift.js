@@ -12,14 +12,14 @@ function fixSlots(){if(!Array.isArray(S.slots))S.slots=[];while(S.slots.length<S
  S.eq.badge=S.slots[0]||"";S.gotGift=S.gotGift||{};S.hconv=S.hconv||{}}
 // ----- cases de badges -----
 function slotsHTML(arr,inter){arr=(arr||[]).slice(0,SLOTS);while(arr.length<SLOTS)arr.push("");
- return`<div class="slots">${arr.map((id,i)=>{const b=id&&item(id);return`<div class="slot ${b?"f":""}" ${inter?`onclick="openSlot(${i})"`:""} title="${b?esc(b[2]):""}">${b?b[3]:""}</div>`}).join("")}</div>`}
+ return`<div class="slots">${arr.map((id,i)=>{const b=id&&item(id);return`<div class="slot ${b?"f":""}" ${inter?`onclick="openSlot(${i})"`:""} title="${b?esc(b[2]):""}">${b?badgeImg(b):""}</div>`}).join("")}</div>`}
 function openSlot(i){view=()=>vSlot(i);render()}
 function vSlot(i){fixSlots();const id=S.slots[i],b=id&&item(id);
  let h=`<button class="btn w sm" onclick="view=null;render()">← Retour</button><h2>Case ${i+1}</h2>`;
- if(b){h+=`<div class="card" style="text-align:center"><div style="font-size:60px">${b[3]}</div><b>${esc(b[2])}</b><br><span class="tag r-${b[5]}">${b[5]}</span>
+ if(b){h+=`<div class="card" style="text-align:center"><div style="font-size:60px">${badgeImg(b)}</div><b>${esc(b[2])}</b><br><span class="tag r-${b[5]}">${b[5]}</span>
   <button class="btn w" onclick="removeBadge(${i})">Retirer de la case</button>${HONOR[id]?`<button class="btn y" onclick="convertBadge('${id}')">♻️ Convertir en ${HONOR[id][1]} pts (définitif)</button>`:""}</div>`}
  else{const av=SHOP.filter(x=>x[0]==="badge"&&S.owned.includes(x[1])&&!S.slots.includes(x[1]));
-  h+=av.length?`<p>Choisis un badge à placer :</p>`+av.map(x=>`<div class="card lesson"><div class="ic">${x[3]}</div><div style="flex:1"><b>${esc(x[2])}</b><br><span class="tag r-${x[5]}">${x[5]}</span></div><button class="btn sm" onclick="placeBadge('${x[1]}',${i})">Placer</button></div>`).join(""):`<div class="card">Tu n'as aucun badge libre. Achète-en dans la boutique ou gagne-en en offrant des cadeaux 🎁</div>`}
+  h+=av.length?`<p>Choisis un badge à placer :</p>`+av.map(x=>`<div class="card lesson"><div class="ic">${badgeImg(x)}</div><div style="flex:1"><b>${esc(x[2])}</b><br><span class="tag r-${x[5]}">${x[5]}</span></div><button class="btn sm" onclick="placeBadge('${x[1]}',${i})">Placer</button></div>`).join(""):`<div class="card">Tu n'as aucun badge libre. Achète-en dans la boutique ou gagne-en en offrant des cadeaux 🎁</div>`}
  return h}
 function placeBadge(id,i){fixSlots();if(S.slots.includes(id))return;const k=(i==null)?S.slots.indexOf(""):i;if(k<0)return toast("Cases pleines : retire un badge d'abord");
  S.slots[k]=id;S.eq.badge=S.slots[0]||"";save();FX.sound("coin");view=null;render()}
@@ -72,7 +72,7 @@ function giftFor(id,to){GS={item:id||"",to:to||null,msg:"",res:[],qmsg:"",busy:f
 function syncGS(){const m=$("#gm");if(m)GS.msg=m.value}
 function vGiftNew(){const items=SHOP.filter(giftable),x=GS.item&&item(GS.item);
  return`<button class="btn w sm" onclick="openGifts()">← Retour</button><h2>🎁 Offrir un cadeau</h2>
- <div class="card"><b>1. L'objet</b><select id="gi" style="width:100%;padding:11px;border-radius:12px;border:2px solid #f3d3e3;font-size:16px;margin-top:6px" onchange="syncGS();GS.item=this.value;render()"><option value="">— Choisir —</option>${items.map(i=>`<option value="${i[1]}" ${i[1]===GS.item?"selected":""}>${i[0]==="frame"||i[0]==="bg"?"🎨":i[3]} ${esc(i[2])} — ${i[4]} pts${i[6]?" 💎":""}</option>`).join("")}</select>
+ <div class="card"><b>1. L'objet</b><select id="gi" style="width:100%;padding:11px;border-radius:12px;border:2px solid #f3d3e3;font-size:16px;margin-top:6px" onchange="syncGS();GS.item=this.value;render()"><option value="">— Choisir —</option>${items.map(i=>`<option value="${i[1]}" ${i[1]===GS.item?"selected":""}>${esc(i[2])} — ${i[4]} pts${i[6]?" 💎":""}</option>`).join("")}</select>
  ${x&&x[6]?`<p style="font-size:12px;margin:.3em 0">💎 Objet premium : le destinataire ne pourra l'utiliser que s'il est premium.</p>`:""}</div>
  <div class="card"><b>2. Le destinataire</b>${GS.to?`<p style="margin:.4em 0"><b>${esc(GS.to.pseudo)}</b> <button class="btn w sm" onclick="syncGS();GS.to=null;render()">Changer</button></p>`:`<input id="gq" style="text-transform:none;margin:6px 0" placeholder="Pseudo du joueur (majuscules comptent)" maxlength="16"><button class="btn sm" onclick="gSearch()">🔎 Chercher</button>
  ${GS.qmsg?`<p style="font-size:13px">${esc(GS.qmsg)}</p>`:""}${(GS.res||[]).map((p,i)=>`<div class="lesson" style="padding:6px 0">${avatarOf(p,40)}<b style="flex:1">${esc(p.pseudo)}</b><button class="btn sm" onclick="syncGS();GS.to=GS.res[${i}];render()">Choisir</button></div>`).join("")}`}</div>
