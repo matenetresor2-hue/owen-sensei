@@ -30,7 +30,7 @@ function importCode(c){try{const o=JSON.parse(decodeURIComponent(escape(atob(c.t
 let tab="home",view=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function nav(){const t=[["home","🏠","Accueil"],["learn","📚","Leçons"],["games","🎮","Jeux"],["chat","💬","Chat"],["me","👤","Profil"]];
- const dot={home:(typeof CH!=="undefined"&&CH.todo>0)||(typeof RW!=="undefined"&&!!RW),games:typeof TT!=="undefined"&&TT.todo>0,me:typeof GF!=="undefined"&&GF.todo>0};
+ const dot={home:(typeof CH!=="undefined"&&CH.todo>0)||(typeof RW!=="undefined"&&!!RW),games:(typeof TT!=="undefined"&&TT.todo>0)||(typeof RM!=="undefined"&&RM.todo>0),me:typeof GF!=="undefined"&&GF.todo>0};
  $("#nav").innerHTML=t.map(x=>`<button class="${tab===x[0]?"on":""}" onclick="go('${x[0]}')"><span>${x[1]}${dot[x[0]]?'<i class="dot"></i>':""}</span>${x[2]}</button>`).join("")}
 function go(t){FX.sound("tap");view=null;if(t==="board"){tab="home";view=vBoard;if(typeof B!=="undefined"&&Cloud&&Cloud.user&&Cloud.user())B.rows=null}else if(t==="shop"){tab="me";view=vShop}else tab=t;render()}
 const back=()=>{view=null;render()};

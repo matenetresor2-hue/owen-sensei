@@ -1,7 +1,7 @@
 // ===== OWEN SENSEI — comptes & sauvegarde en ligne (Firebase) =====
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut,deleteUser}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,doc,getDoc,setDoc,deleteDoc,serverTimestamp,Timestamp,onSnapshot,addDoc,updateDoc,collection,query,orderBy,limit,where,getDocs,getCountFromServer}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{getFirestore,doc,getDoc,setDoc,deleteDoc,serverTimestamp,Timestamp,onSnapshot,addDoc,updateDoc,collection,query,orderBy,limit,where,getDocs,getCountFromServer,arrayUnion,arrayRemove}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyCGYTlvc5I54ScRxwgE3l67PMiYNStKAEY",authDomain:"owen-sensei.firebaseapp.com",projectId:"owen-sensei",storageBucket:"owen-sensei.firebasestorage.app",messagingSenderId:"493078339224",appId:"1:493078339224:web:cbbcf675307aeeedf87aed"});
 const auth=getAuth(app),db=getFirestore(app);auth.languageCode="fr";
 const err=e=>({"auth/invalid-credential":"E-mail ou mot de passe incorrect","auth/wrong-password":"Mot de passe incorrect","auth/user-not-found":"Compte introuvable","auth/email-already-in-use":"Cet e-mail a déjà un compte","auth/weak-password":"Mot de passe trop court (6 caractères minimum)","auth/invalid-email":"E-mail invalide","auth/popup-closed-by-user":"Connexion annulée","auth/network-request-failed":"Pas de connexion internet","auth/too-many-requests":"Trop d'essais, réessaie plus tard","auth/requires-recent-login":"Reconnecte-toi puis réessaie"}[e&&e.code]||"Erreur : "+(e&&e.code||e));
@@ -34,6 +34,15 @@ window.Cloud={ready:true,
  tttWatch(cb){return onSnapshot(this.tttQ(),s=>cb(s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})}))),e=>cb(null,e))},
  tttGame(id,cb){return onSnapshot(doc(db,"ttt",id),s=>cb(s.exists()?{id:s.id,...s.data({serverTimestamps:"estimate"})}:null),e=>cb(null,e))},
  async tttUpdate(id,p){await updateDoc(doc(db,"ttt",id),{...p,upd:serverTimestamp()})},
+ async roomCreate(game,cat){const u=auth.currentUser,L="ABCDEFGHJKLMNPQRSTUVWXYZ";for(let k=0;k<6;k++){const code=Array.from({length:4},()=>L[Math.floor(Math.random()*L.length)]).join("");
+  try{const ref=doc(db,"rooms",code);if((await getDoc(ref)).exists())continue;await setDoc(ref,{code,host:u.uid,game,cat,st:"lobby",players:[u.uid],names:{[u.uid]:String(window.S.name).slice(0,16)},inv:[],rd:0,card:"",tt:"",turn:"",ch:"",ph:"",votes:{},react:{},lives:{},win:"",upd:serverTimestamp(),created:serverTimestamp()});return code}catch(e){if(k===5)throw e}}throw new Error("code")},
+ async roomGet(code){const s=await getDoc(doc(db,"rooms",code));return s.exists()?{id:s.id,...s.data({serverTimestamps:"estimate"})}:null},
+ async roomJoin(code){const u=auth.currentUser;await updateDoc(doc(db,"rooms",code),{players:arrayUnion(u.uid),["names."+u.uid]:String(window.S.name).slice(0,16),upd:serverTimestamp()})},
+ async roomLeave(code){await updateDoc(doc(db,"rooms",code),{players:arrayRemove(auth.currentUser.uid),upd:serverTimestamp()})},
+ async roomUpdate(code,p){await updateDoc(doc(db,"rooms",code),{...p,upd:serverTimestamp()})},
+ async roomInvite(code,uid){await updateDoc(doc(db,"rooms",code),{inv:arrayUnion(uid),upd:serverTimestamp()})},
+ roomListen(code,cb){return onSnapshot(doc(db,"rooms",code),s=>cb(s.exists()?{id:s.id,...s.data({serverTimestamps:"estimate"})}:null),e=>cb(null,e))},
+ async roomList(){const u=auth.currentUser.uid;const[a,b]=await Promise.all([getDocs(query(collection(db,"rooms"),where("players","array-contains",u),limit(15))),getDocs(query(collection(db,"rooms"),where("inv","array-contains",u),limit(15)))]);const m={};[...a.docs,...b.docs].forEach(d=>m[d.id]={id:d.id,...d.data({serverTimestamps:"estimate"})});return Object.values(m)},
  async giftSend(to,item,msg){const u=auth.currentUser;const r=await addDoc(collection(db,"gifts"),{from:u.uid,fromPseudo:String(window.S.name).slice(0,16),to:to.uid,toPseudo:String(to.pseudo).slice(0,16),players:[u.uid,to.uid],item:String(item),msg:String(msg).slice(0,100),status:"pending",refunded:false,exp:Date.now()+7*864e5,created:serverTimestamp()});return r.id},
  async gifts(){const u=auth.currentUser;const r=await getDocs(query(collection(db,"gifts"),where("players","array-contains",u.uid),limit(100)));return r.docs.map(d=>({id:d.id,...d.data()}))},
  async giftUpdate(id,data){await updateDoc(doc(db,"gifts",id),data)},
@@ -75,5 +84,5 @@ window.Cloud={ready:true,
  async reset(m){try{await sendPasswordResetEmail(auth,m);return""}catch(e){return err(e)}},
  async logout(){await signOut(auth);status=""},
  async remove(){const u=auth.currentUser;try{await deleteDoc(doc(db,"users",u.uid));await deleteDoc(doc(db,"board",u.uid)).catch(()=>{});await deleteDoc(doc(db,"weekly",window.weekId(),"players",u.uid)).catch(()=>{});await deleteDoc(doc(db,"members",u.uid));await deleteUser(u);return""}catch(e){return err(e)}}};
-onAuthStateChanged(auth,async u=>{window.CU=u;window.CUready=true;if(u)await pull(u);window.render&&window.render();if(u&&window.loadCh)window.loadCh(true);if(u&&window.checkReward)window.checkReward();if(u&&window.loadGifts)window.loadGifts(true);if(u&&window.loadTtt)window.loadTtt(true)});
+onAuthStateChanged(auth,async u=>{window.CU=u;window.CUready=true;if(u)await pull(u);window.render&&window.render();if(u&&window.loadCh)window.loadCh(true);if(u&&window.checkReward)window.checkReward();if(u&&window.loadGifts)window.loadGifts(true);if(u&&window.loadTtt)window.loadTtt(true);if(u&&window.loadRoomInv)window.loadRoomInv(true)});
 window.dispatchEvent(new Event("cloud-ready"));

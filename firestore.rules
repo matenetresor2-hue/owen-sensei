@@ -190,6 +190,35 @@ service cloud.firestore {
       );
       allow delete: if connecte() && request.auth.uid in resource.data.players;
     }
+    match /rooms/{code} {
+      function rn() { return request.resource.data; }
+      function rkeys() { return rn().keys().hasOnly(['code', 'host', 'game', 'cat', 'st', 'players', 'names', 'inv', 'rd', 'card', 'tt', 'turn', 'ch', 'ph', 'votes', 'react', 'lives', 'win', 'upd', 'created']); }
+      function rfix() { return rn().created == resource.data.created && rn().upd == request.time && rn().code == resource.data.code && rn().host == resource.data.host; }
+      allow get: if connecte() && (request.auth.uid in resource.data.players || request.auth.uid in resource.data.inv || resource.data.st == 'lobby');
+      allow list: if connecte() && request.auth.uid in resource.data.players;
+      allow list: if connecte() && request.auth.uid in resource.data.inv;
+      allow create: if connecte() && !banni() && code.size() == 4 && rn().code == code && rn().host == request.auth.uid
+        && rn().players == [request.auth.uid] && rn().names.keys().hasOnly([request.auth.uid]) && rn().names[request.auth.uid] is string && rn().names[request.auth.uid].size() <= 16
+        && rn().game in ['pref', 'never', 'vod'] && rn().cat in ['all', 'cl', 'ot'] && rn().st == 'lobby' && rn().rd == 0
+        && rn().card == '' && rn().tt == '' && rn().turn == '' && rn().ch == '' && rn().ph == '' && rn().win == ''
+        && rn().votes == {} && rn().react == {} && rn().lives == {} && rn().inv == []
+        && rn().upd == request.time && rn().created == request.time && rkeys();
+      allow update: if connecte() && !banni() && rkeys() && rfix() && (
+        (request.auth.uid == resource.data.host && rn().players == resource.data.players && rn().names == resource.data.names)
+        || (request.auth.uid in resource.data.players && rn().diff(resource.data).affectedKeys().hasOnly(['votes', 'react', 'ch', 'upd'])
+            && (rn().votes == resource.data.votes || rn().votes.diff(resource.data.votes).affectedKeys().hasOnly([request.auth.uid]))
+            && (rn().react == resource.data.react || rn().react.diff(resource.data.react).affectedKeys().hasOnly([request.auth.uid]))
+            && (rn().ch == resource.data.ch || resource.data.turn == request.auth.uid))
+        || (!(request.auth.uid in resource.data.players) && resource.data.st == 'lobby' && resource.data.players.size() < 8
+            && rn().diff(resource.data).affectedKeys().hasOnly(['players', 'names', 'upd'])
+            && rn().players.size() == resource.data.players.size() + 1 && request.auth.uid in rn().players && rn().players.hasAll(resource.data.players)
+            && rn().names.diff(resource.data.names).affectedKeys().hasOnly([request.auth.uid]) && rn().names[request.auth.uid] is string && rn().names[request.auth.uid].size() <= 16)
+        || (request.auth.uid in resource.data.players && request.auth.uid != resource.data.host
+            && rn().diff(resource.data).affectedKeys().hasOnly(['players', 'upd'])
+            && !(request.auth.uid in rn().players) && rn().players.size() == resource.data.players.size() - 1)
+      );
+      allow delete: if connecte() && request.auth.uid == resource.data.host;
+    }
     match /{autre=**} { allow read, write: if false; }
   }
 }
