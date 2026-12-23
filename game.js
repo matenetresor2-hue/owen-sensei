@@ -23,7 +23,7 @@ function gPlay(i){if(G.res||G.b[i]||G.lock)return;FX.sound("tap");G.b[i]=G.t;if(
  if(G.mode==="ia"&&G.t==="O"){G.lock=true;render();setTimeout(()=>{G.lock=false;if(view!==vGame||G.res)return;G.b[gAI(G.b,G.lvl)]="O";if(!gEnd())G.t="X";render()},450);return}
  render()}
 function vGames(){const used=S.gp&&S.gp.d===today()?S.gp.n:0;
- return`<button class="btn w sm" onclick="back()">← Retour</button><h2>🎮 Jeux</h2>
+ return`<button class="btn w sm" onclick="back()">← Jeux</button><h2>⭕❌ Morpion</h2>
  <div class="card"><b>⭕❌ Morpion</b><p style="font-size:13px;margin:.3em 0">Aligne 3 symboles pour gagner. Gagne contre Sensei pour récolter des points (max ${GCAP}/jour : <b>${used}/${GCAP}</b> aujourd'hui).</p>
  ${Object.entries(GL).map(([k,v])=>`<button class="btn ${k==="h"?"y":k==="n"?"b":"g"}" onclick="gStart('ia','${k}')">${v[1]} ${v[0]} <small>(+${v[2]} pts${k==="h"?" · égalité +3":""})</small></button>`).join("")}
  <button class="btn w" onclick="gStart('2j')">👥 À 2 sur ce téléphone</button></div>

@@ -1,5 +1,5 @@
 /* Morpion en ligne (en direct) — gagnant 50 pts, perdant 10, égalité 25 chacun */
-const TT_WIN=50,TT_LOSE=10,TT_DRAW=25,TT_DAY=5,TT_OPP=2,TT_INV=15*60e3,TT_STALE=160e3;
+const TT_WIN=50,TT_LOSE=10,TT_DRAW=25,TT_INV=15*60e3,TT_STALE=160e3;
 let TT={list:null,todo:0,err:"",un:null,gun:null,g:null,gid:null,msg:"",res:[],last:0};
 const ms=t=>t&&t.toMillis?t.toMillis():(typeof t==="number"?t:Date.now());
 const tMe=()=>myUid();
@@ -10,7 +10,7 @@ function tCount(l){const me=tMe();return l.filter(g=>tFresh(g)&&((g.st==="wait"&
 function tSettle(g){const me=tMe();if(!me||g.st!=="done"||!["X","O","="].includes(g.res))return;S.td=S.td||[];if(S.td.includes(g.id))return;
  S.td.push(g.id);S.td=S.td.slice(-60);const sym=tSym(g);let base=g.res==="="?TT_DRAW:g.res===sym?TT_WIN:(g.ff?0:TT_LOSE);
  const d=today();if(!S.tg||S.tg.d!==d)S.tg={d,n:0,o:{}};const opp=sym==="X"?g.o:g.x;let p=0,why="";
- if(base>0){if(S.tg.n>=TT_DAY)why=" (limite de "+TT_DAY+" parties récompensées/jour atteinte)";else if((S.tg.o[opp]||0)>=TT_OPP)why=" (déjà "+TT_OPP+" parties avec ce joueur aujourd'hui)";else{p=base;S.tg.n++;S.tg.o[opp]=(S.tg.o[opp]||0)+1}}
+ p=base;
  let got=0;if(p>0)got=add(p);save();
  const t=g.res==="="?"🤝 Égalité":g.res===sym?"🏆 Victoire":"😿 Défaite";toast(t+(got?" ! +"+got+" pts":why));
  if(g.res===sym&&FX.fxOn&&view===vTttGame){FX.sound("win");FX.burst("big")}}
@@ -24,7 +24,7 @@ function tHook(){if(TT.un&&view!==vTtt)tStopWatch();if(TT.gun&&view!==vTttGame)t
 function openTtt(){if(!tMe())return toast("Connecte-toi (Profil) pour jouer en ligne");TT.msg="";TT.res=[];view=vTtt;render();tStopWatch();
  TT.un=Cloud.tttWatch((l,e)=>{if(!l){TT.err="Chargement impossible (règles publiées ?)";if(view===vTtt)render();return}TT.err="";tApply(l);if(view===vTtt)render()})}
 function vTtt(){const me=tMe();let h=`<button class="btn w sm" onclick="view=vGames;render()">← Jeux</button><h2>🌍 Morpion en ligne</h2>
- <div class="note">Gagnant <b>${TT_WIN} pts</b> · perdant <b>${TT_LOSE} pts</b> · égalité <b>${TT_DRAW} pts</b> chacun. Max ${TT_DAY} parties récompensées par jour (${TT_OPP} par adversaire). Les deux joueurs doivent avoir l'app ouverte.</div>
+ <div class="note">Gagnant <b>${TT_WIN} pts</b> · perdant <b>${TT_LOSE} pts</b> · égalité <b>${TT_DRAW} pts</b> chacun. Les deux joueurs doivent avoir l'app ouverte.</div>
  <div class="card"><b>Inviter un joueur</b><br><input id="tsrch" style="text-transform:none;margin:4px 0" placeholder="Pseudo du joueur" maxlength="16"><button class="btn sm" onclick="tSearch()">🔎 Chercher</button>
  ${TT.msg?`<p style="font-size:13px">${esc(TT.msg)}</p>`:""}${TT.res.map((p,i)=>`<div class="lesson" style="padding:6px 0">${avatarOf(p,40)}<b style="flex:1">${esc(p.pseudo)}</b><button class="btn sm" onclick="tInvite(TT.res[${i}])">⭕❌ Inviter</button></div>`).join("")}
  <button class="btn w sm" onclick="go('board')">🏆 Choisir dans le classement</button></div>`;

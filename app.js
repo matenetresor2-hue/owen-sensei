@@ -29,15 +29,15 @@ function importCode(c){try{const o=JSON.parse(decodeURIComponent(escape(atob(c.t
 // ===== VUES =====
 let tab="home",view=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function nav(){const t=[["home","🏠","Accueil"],["learn","📚","Leçons"],["chat","💬","Chat"],["me","👤","Profil"]];
- const dot={home:(typeof CH!=="undefined"&&CH.todo>0)||(typeof RW!=="undefined"&&!!RW)||(typeof TT!=="undefined"&&TT.todo>0),me:typeof GF!=="undefined"&&GF.todo>0};
+function nav(){const t=[["home","🏠","Accueil"],["learn","📚","Leçons"],["games","🎮","Jeux"],["chat","💬","Chat"],["me","👤","Profil"]];
+ const dot={home:(typeof CH!=="undefined"&&CH.todo>0)||(typeof RW!=="undefined"&&!!RW),games:typeof TT!=="undefined"&&TT.todo>0,me:typeof GF!=="undefined"&&GF.todo>0};
  $("#nav").innerHTML=t.map(x=>`<button class="${tab===x[0]?"on":""}" onclick="go('${x[0]}')"><span>${x[1]}${dot[x[0]]?'<i class="dot"></i>':""}</span>${x[2]}</button>`).join("")}
 function go(t){FX.sound("tap");view=null;if(t==="board"){tab="home";view=vBoard;if(typeof B!=="undefined"&&Cloud&&Cloud.user&&Cloud.user())B.rows=null}else if(t==="shop"){tab="me";view=vShop}else tab=t;render()}
 const back=()=>{view=null;render()};
 function topbar(){const{r}=rank();return`<div class="top"><div class="pill">${r[0]}</div><div class="pill">🔥 ${S.streak}</div><div class="pill">⭐ ${isAdm()?"∞":S.pts}</div></div>`}
 let lastKey="";
 function render(){typeof tHook==="function"&&tHook();if(isAdm()&&S.pts<5e8){S.pts=1e9;save()}if(CHT.un&&view!==vChat)chatStop();nav();let h="";
- if(view)h=view();else h=({home:vHome,learn:vLearn,chat:vChatRoot,me:vMe})[tab]();
+ if(view)h=view();else h=({home:vHome,learn:vLearn,games:vGamesHub,chat:vChatRoot,me:vMe})[tab]();
  const key=tab+":"+(view?view.name:"");const ap=$("#app");ap.classList.toggle("anim",key!==lastKey&&FX.fxOn());lastKey=key;
  ap.innerHTML=h;if(key!==lastKey||true)FX.fillBars();window.scrollTo(0,0)}
 const isNight=()=>{const h=new Date().getHours();return h>=22||h<6};
@@ -50,7 +50,6 @@ function vHome(){const{r,nx}=rank();const pc=nx?Math.min(100,(S.total-r[1])/(nx[
  <div class="tiles"><button class="tile" onclick="daily()"><span>🎯</span>Défi du jour<small>${S.daily===today()?"fait ✅":"+50 pts"}</small></button>
  <button class="tile" onclick="openCh()"><span>⚔️${typeof CH!=="undefined"&&CH.todo?`<i class="dot"></i>`:""}</span>Défis<small>${typeof CH!=="undefined"&&CH.todo?CH.todo+" à relever":"1 contre 1"}</small></button>
  <button class="tile" onclick="go('board')"><span>🏆</span>Classement<small>Général · Semaine</small></button>
- <button class="tile" onclick="view=vGames;render()"><span>🎮${typeof TT!=="undefined"&&TT.todo?'<i class="dot"></i>':""}</span>Jeux<small>${typeof TT!=="undefined"&&TT.todo?TT.todo+" invitation(s)":"⭕❌ Morpion"}</small></button>
  ${typeof RW!=="undefined"&&RW?`<button class="tile glow" onclick="openReward()"><span>🎁<i class="dot"></i></span>Coffre<small>#${RW.rank} · à ouvrir</small></button>`:""}</div>
  ${isPrem()?"":`<div class="card" style="text-align:center"><b>💎 Passe en premium</b><br><small>${esc(CFG.message||"")}</small><br><button class="btn y sm" onclick="view=vPrem;render()">🔑 J'ai un code</button></div>`}`}
 function vLearn(){return topbar()+"<h2>Leçons</h2>"+LESSONS.map(l=>{const lk=l.premium&&!isPrem();
