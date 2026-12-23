@@ -22,7 +22,7 @@ function vMascot(){const b=mStyle,x=mBaseItem(b);
   const lk=x[6]&&!isPrem();
   const btn=own?`<button class="btn sm ${eq?"g":"b"}" onclick="equipStyle('${id}')">${eq?"✔ Équipé":"Équiper"}</button>`:(!isSer(id)&&x[4]===0&&x[7])?`<small>🎁 Gagné via le coffre</small>`:`<button class="btn sm y" onclick="buyStyle('${id}')">${lk?"🔒 Premium":"⭐ "+p}</button>`;
   return`<div class="item mstyle"><div class="mbig">${mascotImg(id)}</div><b>${nom}</b><br>${disc?`<small><s>${full}</s> <b style="color:#e0457b">-60 %</b></small><br>`:""}${btn}</div>`};
- return`<button class="btn w sm" onclick="view=null;shopT='mascot';render()">← Boutique</button><h2>${x[2]}</h2><p style="font-size:12px">Choisis ton style ! Le 2<sup>e</sup> style coûte <b>60 % moins cher</b> quand tu as déjà le premier.</p><div class="grid">${card(b,"🌸 Kawaii")}${card(b+"S","⚔️ Sérieux")}</div>`}
+ return`<button class="btn w sm" onclick="view=vShop;shopT='mascot';render()">← Boutique</button><h2>${x[2]}</h2><p style="font-size:12px">Choisis ton style ! Le 2<sup>e</sup> style coûte <b>60 % moins cher</b> quand tu as déjà le premier.</p><div class="grid">${card(b,"🌸 Kawaii")}${card(b+"S","⚔️ Sérieux")}</div>`}
 function buyStyle(id){const x=item(id),b=mBaseItem(id);if(b[6]&&!isPrem()){view=vPrem;return render()}
  const p=priceOf(id);if(S.pts<p)return toast("Il te manque "+(p-S.pts)+" points");
  S.pts-=p;S.owned.push(id);S.eq.mascot=id;save();toast("Acheté ! 🎉");FX.sound("coin");FX.burst("big",50);render()}

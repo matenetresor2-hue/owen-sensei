@@ -8,13 +8,13 @@ async function checkReward(){if(!window.Cloud||!Cloud.user()||RWBusy)return;
  const prev=weekIdFor(new Date(Date.now()-7*864e5));if(S.rewarded===prev||RW&&RW.wk===prev)return;
  try{const mine=await Cloud.myWeek(prev);if(!mine||(mine.pts||0)<20)return;
   const rank=await Cloud.rankWeek(prev,mine.pts);if(rank>10)return;
-  RW={wk:prev,rank,pts:mine.pts};if(!view&&(tab==="home"||tab==="board"))render()}catch(e){}}
+  RW={wk:prev,rank,pts:mine.pts};if(view===vBoard||(!view&&tab==="home"))render()}catch(e){}}
 const rewardBtn=()=>RW?`<button class="btn y" onclick="openReward()">🎁 Ton coffre de la semaine t'attend ! (#${RW.rank})</button>`:"";
 function openReward(){RWO=null;view=vReward;render()}
-function vReward(){if(!RW&&!RWO)return`<button class="btn w sm" onclick="go('home')">← Retour</button><div class="card">Pas de coffre disponible.</div>`;
+function vReward(){if(!RW&&!RWO)return`<button class="btn w sm" onclick="back()">← Retour</button><div class="card">Pas de coffre disponible.</div>`;
  if(RWO)return`<div class="hero"><div class="mascot">${RWO.emoji}</div><h2>${esc(RWO.title)}</h2><p>${esc(RWO.text)}</p></div><button class="btn" onclick="RWO=null;go('home')">Super !</button>${RWO.item?`<button class="btn b" onclick="go('shop')">Voir dans la boutique</button>`:""}`;
  const podium=RW.rank<=3;
- return`<button class="btn w sm" onclick="go('home')">← Retour</button><div class="hero"><div class="mascot" id="chest" onclick="openChest()">🎁</div><h2>${podium?"🏆 Podium !":"🎖️ Top 10 !"}</h2>
+ return`<button class="btn w sm" onclick="back()">← Retour</button><div class="hero"><div class="mascot" id="chest" onclick="openChest()">🎁</div><h2>${podium?"🏆 Podium !":"🎖️ Top 10 !"}</h2>
  <p>Tu as fini <b>${RW.rank}${RW.rank===1?"er":"e"}</b> du classement de la semaine dernière avec <b>${RW.pts} pts</b>.</p><p>Ouvre ton coffre pour découvrir ta récompense tirée au hasard !</p></div>
  <button class="btn y" onclick="openChest()">🎁 Ouvrir mon coffre</button>`}
 async function openChest(){if(!RW||RWBusy)return;RWBusy=true;const c=$("#chest");

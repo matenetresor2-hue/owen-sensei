@@ -54,8 +54,8 @@ function gRow(g,me){const it=item(g.item),mine=g.from===me,opp=mine?g.toPseudo:g
  else{st="🎁 À ouvrir";act=`<button class="btn sm" onclick="acceptGift('${g.id}')">Accepter</button> <button class="btn w sm" onclick="declineGift('${g.id}')">Refuser</button>`}
  return`<div class="card"><b>${label}</b> <small>${mine?"→ "+esc(opp):"de "+esc(opp)}</small>${g.msg?`<div class="note">« ${esc(g.msg)} »</div>`:""}${st}<br>${act}</div>`}
 function vGifts(){const me=gUid();
- if(!me)return`<button class="btn w sm" onclick="go('home')">← Retour</button><div class="card">Connecte-toi pour offrir et recevoir des cadeaux.</div>`;
- let h=`<button class="btn w sm" onclick="go('home')">← Retour</button><h2>🎁 Cadeaux</h2>
+ if(!me)return`<button class="btn w sm" onclick="back()">← Retour</button><div class="card">Connecte-toi pour offrir et recevoir des cadeaux.</div>`;
+ let h=`<button class="btn w sm" onclick="back()">← Retour</button><h2>🎁 Cadeaux</h2>
  <button class="btn" onclick="giftFor('')">🎁 Offrir un cadeau</button><p style="font-size:13px;margin:.2em 0">Il te reste <b>${giftsLeft()}</b> cadeau(x) à envoyer aujourd'hui.${GF.sent!=null?` Cadeaux acceptés par des joueurs différents : <b>${GF.sent}</b>.`:""}</p>`;
  if(GF.err)return h+`<div class="card">${esc(GF.err)}</div><button class="btn w" onclick="loadGifts()">Réessayer</button>`;
  if(!GF.list)return h+`<div class="card" style="text-align:center">Chargement…</div>`;

@@ -11,7 +11,7 @@ async function loadCh(quiet){const me=myUid();if(!me)return;if(!quiet){CH.load=t
     try{await Cloud.chUpdate(c.id,{claimedFrom:true});c.claimedFrom=true;const g=add(c.winner==="tie"?TIE_PTS:WIN_PTS);toast("⚔️ Défi contre "+c.toPseudo+" : +"+g+" pts !");FX.sound("coin")}catch(e){}}}
   CH.list=l;CH.todo=l.filter(c=>c.to===me&&c.status==="pending"&&c.fromScore!=null&&c.toScore==null&&!chExpired(c)).length}
  catch(e){CH.err="Impossible de charger les défis. Vérifie ta connexion."}
- CH.load=false;if(view===vChall)render();else if(!view&&(tab==="home"||tab==="board"))render()}
+ CH.load=false;if(view===vChall)render();else if(view===vBoard||(!view&&tab==="home"))render()}
 const chBtn=()=>window.Cloud&&Cloud.user()?`<button class="btn b" onclick="openCh()">⚔️ Défis${CH.todo?" <b>("+CH.todo+" à relever)</b>":""}</button>`:"";
 function openCh(){CHS={res:null,msg:"",busy:false};view=vChall;CH.list=null;render();loadCh()}
 function chLeft(){return S.chDay&&S.chDay.d===today()?Math.max(0,CH_MAX-S.chDay.n):CH_MAX}
@@ -55,8 +55,8 @@ function chRow(c,me){const opp=c.from===me?c.toPseudo:c.fromPseudo,role=c.from==
  else if(c.toScore==null){st=ex?"⌛ Expiré":"⚔️ À relever";if(!ex)act=`<button class="btn sm" onclick="acceptCh('${c.id}')">Relever</button> <button class="btn w sm" onclick="declineCh('${c.id}')">Refuser</button>`}
  return`<div class="card"><b>${esc(opp)}</b> ${role==="from"?"<small>(tu as défié)</small>":"<small>(t'a défié)</small>"}<br>${st}<br>${act}</div>`}
 function vChall(){const me=myUid();
- if(!me)return`<button class="btn w sm" onclick="go('board')">← Retour</button><div class="card">Connecte-toi pour défier d'autres joueurs.</div>`;
- let h=`<button class="btn w sm" onclick="go('board')">← Retour</button><h2>⚔️ Défis</h2>
+ if(!me)return`<button class="btn w sm" onclick="back()">← Retour</button><div class="card">Connecte-toi pour défier d'autres joueurs.</div>`;
+ let h=`<button class="btn w sm" onclick="back()">← Retour</button><h2>⚔️ Défis</h2>
  <div class="card"><b>Nouveau défi</b><p style="font-size:13px;margin:.3em 0">5 questions chacun, le meilleur score gagne <b>${WIN_PTS} pts</b> (égalité : ${TIE_PTS}). Il te reste <b>${chLeft()}</b> défi(s) aujourd'hui.</p>
  <input id="srch" style="text-transform:none;margin:4px 0" placeholder="Pseudo du joueur" maxlength="16"><button class="btn sm" onclick="chSearch()">🔎 Chercher</button>
  ${CHS.msg?`<p style="font-size:13px">${esc(CHS.msg)}</p>`:""}${(CHS.res||[]).map((p,i)=>`<div class="lesson" style="padding:6px 0">${avatarOf(p,40)}<b style="flex:1">${esc(p.pseudo)}</b><button class="btn sm" onclick="newCh(CHS.res[${i}])">⚔️ Défier</button></div>`).join("")}

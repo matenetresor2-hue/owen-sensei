@@ -15,7 +15,9 @@ function openChat(){if(!chatOn())return toast("Connecte-toi (Profil) pour accéd
  setTimeout(()=>{if(view!==vChat)return;chatStop();CHT.un=Cloud.chatListen((l,e)=>{if(!l){CHT.err="Impossible de charger le salon (règles publiées ?)";return drawMsgs()}CHT.err="";CHT.msgs=l;drawMsgs()})},0)}
 function chatStop(){if(CHT.un){try{CHT.un()}catch(e){}CHT.un=null}}
 const hhmm=t=>{try{const d=t&&t.toDate?t.toDate():new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}catch(e){return""}};
-function vChat(){return`<button class="btn w sm" onclick="go('home')">← Retour</button><h2>💬 Salon Owen Sensei</h2>
+function vChatRoot(){if(chatOn()){setTimeout(()=>{if(tab==="chat"&&!view)openChat()},0);return topbar()+`<div class="card" style="text-align:center">Chargement…</div>`}
+ return topbar()+`<h2>💬 Salon Owen Sensei</h2><div class="card" style="text-align:center"><div class="mascot" style="font-size:60px">💬</div><p>Connecte-toi pour rejoindre le salon et discuter avec les autres otakus.</p><button class="btn" onclick="go('me')">Se connecter</button></div>`}
+function vChat(){return`<h2>💬 Salon Owen Sensei</h2>
  <div class="note">📌 Sois respectueux. Pas de liens, d'insultes ni de spam. Les messages disparaissent après 7 jours. Les messages abusifs peuvent être signalés 🚩.</div>
  <div id="msgs" class="chatbox"><div style="text-align:center;opacity:.6">Chargement…</div></div><div id="cin"></div>`}
 function updInput(){const el=$("#cin");if(!el)return;
