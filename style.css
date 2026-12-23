@@ -86,3 +86,9 @@ textarea{width:100%;min-height:90px;border-radius:12px;border:2px solid #f3d3e3;
 .tile:active{transform:scale(.96)}.tile.glow{background:linear-gradient(135deg,#fff3b0,#ffd36e);animation:bob 2s ease-in-out infinite}
 .dot{position:absolute;top:-2px;right:-6px;width:11px;height:11px;border-radius:50%;background:#ff3b5c;border:2px solid #fff;display:block}
 nav button span{position:relative;display:inline-block}
+
+.ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:12px auto}
+.tc{aspect-ratio:1;background:#fff;border:0;border-radius:18px;box-shadow:0 4px 0 #f3d3e3;font-size:clamp(36px,13vw,58px);display:flex;align-items:center;justify-content:center;padding:0}
+.tc:active{transform:scale(.95)}.tc.mX,.tc.mO{animation:tpop .25s}.tc.win{background:linear-gradient(135deg,#fff3b0,#ffd36e)}
+.ttt-s{text-align:center;font-weight:800;font-size:17px;margin:8px 0}
+@keyframes tpop{from{transform:scale(.3)}to{transform:scale(1)}}

@@ -50,6 +50,7 @@ function vHome(){const{r,nx}=rank();const pc=nx?Math.min(100,(S.total-r[1])/(nx[
  <div class="tiles"><button class="tile" onclick="daily()"><span>🎯</span>Défi du jour<small>${S.daily===today()?"fait ✅":"+50 pts"}</small></button>
  <button class="tile" onclick="openCh()"><span>⚔️${typeof CH!=="undefined"&&CH.todo?`<i class="dot"></i>`:""}</span>Défis<small>${typeof CH!=="undefined"&&CH.todo?CH.todo+" à relever":"1 contre 1"}</small></button>
  <button class="tile" onclick="go('board')"><span>🏆</span>Classement<small>Général · Semaine</small></button>
+ <button class="tile" onclick="view=vGames;render()"><span>🎮</span>Jeux<small>⭕❌ Morpion</small></button>
  ${typeof RW!=="undefined"&&RW?`<button class="tile glow" onclick="openReward()"><span>🎁<i class="dot"></i></span>Coffre<small>#${RW.rank} · à ouvrir</small></button>`:""}</div>
  ${isPrem()?"":`<div class="card" style="text-align:center"><b>💎 Passe en premium</b><br><small>${esc(CFG.message||"")}</small><br><button class="btn y sm" onclick="view=vPrem;render()">🔑 J'ai un code</button></div>`}`}
 function vLearn(){return topbar()+"<h2>Leçons</h2>"+LESSONS.map(l=>{const lk=l.premium&&!isPrem();
