@@ -162,6 +162,34 @@ service cloud.firestore {
           && (resource.data.status == 'declined' || (resource.data.status == 'pending' && resource.data.exp < request.time.toMillis()))));
       allow delete: if admin();
     }
+    match /ttt/{gid} {
+      function tn() { return request.resource.data; }
+      function tkeys() { return tn().keys().hasOnly(['x', 'o', 'players', 'xn', 'on', 'b', 't', 'st', 'res', 'ff', 'upd', 'created']); }
+      function tfixed() { return tn().x == resource.data.x && tn().o == resource.data.o && tn().players == resource.data.players
+        && tn().xn == resource.data.xn && tn().on == resource.data.on && tn().created == resource.data.created && tn().upd == request.time; }
+      allow read: if connecte() && request.auth.uid in resource.data.players;
+      allow create: if connecte() && !banni()
+        && tn().x == request.auth.uid && tn().o is string && tn().o != request.auth.uid
+        && tn().players == [request.auth.uid, tn().o]
+        && tn().xn is string && tn().xn.size() <= 16 && tn().on is string && tn().on.size() <= 16
+        && tn().b == '---------' && tn().t == 'X' && tn().st == 'wait' && tn().res == '' && tn().ff == false
+        && tn().upd == request.time && tn().created == request.time && tkeys();
+      allow update: if connecte() && !banni() && request.auth.uid in resource.data.players && tkeys() && tfixed() && (
+        (resource.data.st == 'wait' && tn().b == resource.data.b && tn().t == 'X' && tn().res == '' && tn().ff == false
+          && (tn().st == 'done' || (tn().st == 'play' && request.auth.uid == resource.data.o)))
+        || (resource.data.st == 'play' && tn().ff == false && tn().t != resource.data.t
+          && ((resource.data.t == 'X' && request.auth.uid == resource.data.x) || (resource.data.t == 'O' && request.auth.uid == resource.data.o))
+          && tn().b.size() == 9 && tn().b.replace('-', '').size() == resource.data.b.replace('-', '').size() + 1
+          && ((tn().st == 'play' && tn().res == '') || (tn().st == 'done' && tn().res in ['X', 'O', '='])))
+        || (resource.data.st == 'play' && tn().st == 'done' && tn().ff == true && tn().b == resource.data.b && tn().t == resource.data.t
+          && (
+            (tn().res == (request.auth.uid == resource.data.x ? 'O' : 'X'))
+            || (tn().res == (request.auth.uid == resource.data.x ? 'X' : 'O') && request.time > resource.data.upd + duration.value(150, 's')
+                && ((resource.data.t == 'X' && request.auth.uid == resource.data.o) || (resource.data.t == 'O' && request.auth.uid == resource.data.x)))
+          ))
+      );
+      allow delete: if connecte() && request.auth.uid in resource.data.players;
+    }
     match /{autre=**} { allow read, write: if false; }
   }
 }
