@@ -34,9 +34,9 @@ function nav(){const t=[["home","🏠","Accueil"],["learn","📚","Leçons"],["c
  $("#nav").innerHTML=t.map(x=>`<button class="${tab===x[0]?"on":""}" onclick="go('${x[0]}')"><span>${x[1]}${dot[x[0]]?'<i class="dot"></i>':""}</span>${x[2]}</button>`).join("")}
 function go(t){FX.sound("tap");view=null;if(t==="board"){tab="home";view=vBoard;if(typeof B!=="undefined"&&Cloud&&Cloud.user&&Cloud.user())B.rows=null}else if(t==="shop"){tab="me";view=vShop}else tab=t;render()}
 const back=()=>{view=null;render()};
-function topbar(){const{r}=rank();return`<div class="top"><div class="pill">${r[0]}</div><div class="pill">🔥 ${S.streak}</div><div class="pill">⭐ ${S.pts}</div></div>`}
+function topbar(){const{r}=rank();return`<div class="top"><div class="pill">${r[0]}</div><div class="pill">🔥 ${S.streak}</div><div class="pill">⭐ ${isAdm()?"∞":S.pts}</div></div>`}
 let lastKey="";
-function render(){if(CHT.un&&view!==vChat)chatStop();nav();let h="";
+function render(){if(isAdm()&&S.pts<5e8){S.pts=1e9;save()}if(CHT.un&&view!==vChat)chatStop();nav();let h="";
  if(view)h=view();else h=({home:vHome,learn:vLearn,chat:vChatRoot,me:vMe})[tab]();
  const key=tab+":"+(view?view.name:"");const ap=$("#app");ap.classList.toggle("anim",key!==lastKey&&FX.fxOn());lastKey=key;
  ap.innerHTML=h;if(key!==lastKey||true)FX.fillBars();window.scrollTo(0,0)}
@@ -96,7 +96,7 @@ function vMe(){const b=S.eq.badge&&item(S.eq.badge);const{r}=rank();
  return topbar()+`<div class="hero" style="position:relative;${bgStyle()}"><button class="gear" aria-label="Paramètres" onclick="view=vSettings;render()">⚙️</button><div class="avatar" style="${frameStyle()}">${mascotEmoji()}</div>${slotsHTML(S.slots,true)}<h2>${esc(S.name)}</h2><span class="pill">${r[0]}</span> ${isPrem()?'<span class="pill">💎 Premium</span>':""}
  <p>${S.total} points gagnés au total</p></div>
  ${window.Cloud&&window.CUready&&!Cloud.user()?vAccount():""}
- <div class="tiles"><button class="tile" onclick="go('shop')"><span>🛍️</span>Boutique<small>${S.pts} pts</small></button>${typeof giftBtn!=="undefined"&&gUid()?`<button class="tile" onclick="openGifts()"><span>🎁${typeof GF!=="undefined"&&GF.todo?'<i class="dot"></i>':""}</span>Cadeaux<small>${typeof GF!=="undefined"&&GF.todo?GF.todo+" à ouvrir":"offrir · recevoir"}</small></button>`:""}<button class="tile" onclick="view=vPrem;render()"><span>💎</span>Premium<small>${isPrem()?"actif":"j'ai un code"}</small></button></div>
+ <div class="tiles"><button class="tile" onclick="go('shop')"><span>🛍️</span>Boutique<small>${isAdm()?"∞":S.pts} pts</small></button>${typeof giftBtn!=="undefined"&&gUid()?`<button class="tile" onclick="openGifts()"><span>🎁${typeof GF!=="undefined"&&GF.todo?'<i class="dot"></i>':""}</span>Cadeaux<small>${typeof GF!=="undefined"&&GF.todo?GF.todo+" à ouvrir":"offrir · recevoir"}</small></button>`:""}<button class="tile" onclick="view=vPrem;render()"><span>💎</span>Premium<small>${isPrem()?"actif":"j'ai un code"}</small></button></div>
  <div class="card" style="text-align:center"><b>Owen Sensei</b><br><small>Créé par CHRIST OWEN</small><br><a class="btn b sm" href="${CFG.chaine}" target="_blank">Chaîne</a> <a class="btn g sm" href="${CFG.groupe}" target="_blank">Groupe</a></div>`}
 function vSettings(){
  return`<button class="btn w sm" onclick="view=null;render()">← Retour</button><h2>⚙️ Paramètres</h2>
