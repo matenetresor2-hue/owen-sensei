@@ -8,9 +8,9 @@ function vGamesHub(){const used=S.sg&&S.sg.d===today()?S.sg.n:0;
  const c=(i,t,d,f,dot)=>`<button class="tile gt" onclick="${f}"><span>${i}${dot?'<i class="dot"></i>':""}</span>${t}<small>${d}</small></button>`;
  return topbar()+`<h2>🎮 Jeux</h2><p style="font-size:12px;margin:0 0 6px">Points gagnés aux jeux solo aujourd'hui : <b>${used}/${SOLO_CAP}</b></p>
  <h3>🧠 Solo</h3><div class="tiles">${c("🃏","Memory","Kana · 3 niveaux","mStart('n')")}${c("🔤","Wordle JP","Mots japonais","wStart()")}${c("⚡","Quiz anime","10 questions","qzStart()")}${c("🍜","Devine en emojis","Anime en énigmes","emStart()")}${c("🐍","Snake","Mange les onigiri","snStart()")}${c("🔢","2048","Fusionne les tuiles","g48Start()")}</div>
- <h3>👥 À deux</h3><div class="tiles">${c("⭕","Morpion","Sensei · 2 joueurs · en ligne","view=vGames;render()",typeof TT!=="undefined"&&TT.todo>0)}</div>
+ <h3>👥 À deux</h3><div class="tiles">${c("⭕","Morpion","Sensei · 2 joueurs · en ligne","view=vGames;render()",typeof TT!=="undefined"&&TT.todo>0)}${c("🔴","Puissance 4","Duel en ligne","openDuels('c4')",typeof DU!=="undefined"&&DU.todo>0)}${c("✊","Pierre-feuille-ciseaux","Duel en ligne","openDuels('rps')")}${c("🔢","Devine le nombre","Duel en ligne","openDuels('num')")}</div>
  <h3>🎉 Soirée entre amis</h3><button class="btn y" onclick="openRooms()">🌍 Jouer en ligne avec des amis${typeof RM!=="undefined"&&RM.todo?" <b>("+RM.todo+")</b>":""}</button><p style="font-size:12px;margin:2px 0 6px">Ou sur un seul téléphone :</p><div class="tiles">${c("🎭","Vérité ou défi","Classique · Otaku","pOpen('vod')")}${c("🤔","Tu préfères ?","46 dilemmes","pOpen('pref')")}${c("🙈","Jamais je n'ai…","42 phrases","pOpen('never')")}</div>
- <p style="font-size:12px;opacity:.6">Bientôt : Puissance 4, Pierre-feuille-ciseaux, Devine le nombre…</p>`}
+ `}
 
 /* ===== MEMORY ===== */
 const MLV={e:["Facile",6,3],n:["Normal",8,6],h:["Difficile",10,10]};

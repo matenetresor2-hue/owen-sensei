@@ -112,3 +112,8 @@ nav button span{position:relative;display:inline-block}
 .rcode{font-size:46px;font-weight:900;letter-spacing:10px;color:var(--p,#ff5c9a);margin:4px 0}
 .plist{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pl{background:#ffe3ef;border-radius:99px;padding:4px 10px;font-size:13px;font-weight:700}.pl.out{opacity:.4;text-decoration:line-through}
 .react{display:flex;gap:8px;justify-content:center;margin:8px 0}.react button{background:#fff;border:2px solid #f3d3e3;border-radius:16px;font-size:26px;padding:8px 14px}.react button.on{background:#ffe3ef;border-color:var(--p,#ff5c9a)}
+
+.c4{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:340px;margin:10px auto;background:#3b6fd9;padding:8px;border-radius:16px}
+.c4c{aspect-ratio:1;border:0;border-radius:50%;background:#e8f0ff;padding:0;box-shadow:inset 0 3px 0 rgba(0,0,0,.18)}.c4c.cx{background:#ff4d6d}.c4c.co{background:#ffd23d}.c4c.cw{outline:4px solid #fff;animation:pulse .8s infinite alternate}
+.rps{display:flex;gap:10px;justify-content:center;margin:12px 0}.rps button{width:96px;height:96px;font-size:48px;border:0;border-radius:24px;background:#fff;box-shadow:0 5px 0 #f3d3e3}.rps button:active{transform:scale(.94)}
+@keyframes pulse{to{transform:scale(1.08)}}

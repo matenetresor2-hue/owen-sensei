@@ -43,6 +43,12 @@ window.Cloud={ready:true,
  async roomInvite(code,uid){await updateDoc(doc(db,"rooms",code),{inv:arrayUnion(uid),upd:serverTimestamp()})},
  roomListen(code,cb){return onSnapshot(doc(db,"rooms",code),s=>cb(s.exists()?{id:s.id,...s.data({serverTimestamps:"estimate"})}:null),e=>cb(null,e))},
  async roomList(){const u=auth.currentUser.uid;const[a,b]=await Promise.all([getDocs(query(collection(db,"rooms"),where("players","array-contains",u),limit(15))),getDocs(query(collection(db,"rooms"),where("inv","array-contains",u),limit(15)))]);const m={};[...a.docs,...b.docs].forEach(d=>m[d.id]={id:d.id,...d.data({serverTimestamps:"estimate"})});return Object.values(m)},
+ async duelCreate(g,to){const u=auth.currentUser;const r=await addDoc(collection(db,"duels"),{g,x:u.uid,o:to.uid,players:[u.uid,to.uid],xn:String(window.S.name).slice(0,16),on:String(to.pseudo).slice(0,16),b:g==="c4"?".".repeat(42):"",t:"X",st:"wait",res:"",ff:false,rd:0,px:"",po:"",sx:0,so:0,lp:"",kx:0,ko:0,upd:serverTimestamp(),created:serverTimestamp()});return r.id},
+ duelQ(){return query(collection(db,"duels"),where("players","array-contains",auth.currentUser.uid),limit(30))},
+ async duelList(){const s=await getDocs(this.duelQ());return s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})}))},
+ duelWatch(cb){return onSnapshot(this.duelQ(),s=>cb(s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})}))),e=>cb(null,e))},
+ duelGame(id,cb){return onSnapshot(doc(db,"duels",id),s=>cb(s.exists()?{id:s.id,...s.data({serverTimestamps:"estimate"})}:null),e=>cb(null,e))},
+ async duelUpdate(id,p){await updateDoc(doc(db,"duels",id),{...p,upd:serverTimestamp()})},
  async giftSend(to,item,msg){const u=auth.currentUser;const r=await addDoc(collection(db,"gifts"),{from:u.uid,fromPseudo:String(window.S.name).slice(0,16),to:to.uid,toPseudo:String(to.pseudo).slice(0,16),players:[u.uid,to.uid],item:String(item),msg:String(msg).slice(0,100),status:"pending",refunded:false,exp:Date.now()+7*864e5,created:serverTimestamp()});return r.id},
  async gifts(){const u=auth.currentUser;const r=await getDocs(query(collection(db,"gifts"),where("players","array-contains",u.uid),limit(100)));return r.docs.map(d=>({id:d.id,...d.data()}))},
  async giftUpdate(id,data){await updateDoc(doc(db,"gifts",id),data)},
@@ -84,5 +90,5 @@ window.Cloud={ready:true,
  async reset(m){try{await sendPasswordResetEmail(auth,m);return""}catch(e){return err(e)}},
  async logout(){await signOut(auth);status=""},
  async remove(){const u=auth.currentUser;try{await deleteDoc(doc(db,"users",u.uid));await deleteDoc(doc(db,"board",u.uid)).catch(()=>{});await deleteDoc(doc(db,"weekly",window.weekId(),"players",u.uid)).catch(()=>{});await deleteDoc(doc(db,"members",u.uid));await deleteUser(u);return""}catch(e){return err(e)}}};
-onAuthStateChanged(auth,async u=>{window.CU=u;window.CUready=true;if(u)await pull(u);window.render&&window.render();if(u&&window.loadCh)window.loadCh(true);if(u&&window.checkReward)window.checkReward();if(u&&window.loadGifts)window.loadGifts(true);if(u&&window.loadTtt)window.loadTtt(true);if(u&&window.loadRoomInv)window.loadRoomInv(true)});
+onAuthStateChanged(auth,async u=>{window.CU=u;window.CUready=true;if(u)await pull(u);window.render&&window.render();if(u&&window.loadCh)window.loadCh(true);if(u&&window.checkReward)window.checkReward();if(u&&window.loadGifts)window.loadGifts(true);if(u&&window.loadTtt)window.loadTtt(true);if(u&&window.loadRoomInv)window.loadRoomInv(true);if(u&&window.loadDuels)window.loadDuels(true)});
 window.dispatchEvent(new Event("cloud-ready"));

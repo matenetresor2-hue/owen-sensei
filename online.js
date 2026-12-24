@@ -19,7 +19,7 @@ async function loadTtt(quiet){if(!tMe()||!window.Cloud||!Cloud.tttList)return;TT
  try{tApply(await Cloud.tttList());if(!quiet||TT.todo!==old)if(view===vTtt||(!view&&tab==="home"))render()}catch(e){TT.err="Chargement impossible (règles publiées ?)"}}
 function tStopWatch(){if(TT.un){try{TT.un()}catch(e){}TT.un=null}}
 function tStopGame(){if(TT.gun){try{TT.gun()}catch(e){}TT.gun=null}}
-function tHook(){typeof rmHook==="function"&&rmHook();if(tab==="games"&&!view&&tMe()&&typeof RM!=="undefined"&&Date.now()-RM.last>60000)loadRoomInv(true);if(TT.un&&view!==vTtt)tStopWatch();if(TT.gun&&view!==vTttGame)tStopGame();
+function tHook(){typeof dHook==="function"&&dHook();if(tab==="games"&&!view&&tMe()&&typeof DU!=="undefined"&&Date.now()-DU.last>60000)loadDuels(true);typeof rmHook==="function"&&rmHook();if(tab==="games"&&!view&&tMe()&&typeof RM!=="undefined"&&Date.now()-RM.last>60000)loadRoomInv(true);if(TT.un&&view!==vTtt)tStopWatch();if(TT.gun&&view!==vTttGame)tStopGame();
  if(tab==="home"&&!view&&tMe()&&Date.now()-TT.last>60000)loadTtt(true)}
 function openTtt(){if(!tMe())return toast("Connecte-toi (Profil) pour jouer en ligne");TT.msg="";TT.res=[];view=vTtt;render();tStopWatch();
  TT.un=Cloud.tttWatch((l,e)=>{if(!l){TT.err="Chargement impossible (règles publiées ?)";if(view===vTtt)render();return}TT.err="";tApply(l);if(view===vTtt)render()})}
