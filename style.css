@@ -126,3 +126,5 @@ nav button span{position:relative;display:inline-block}
 .dmt{display:block;text-align:right;opacity:.55;font-size:10px;margin-top:2px}.dmq{background:rgba(0,0,0,.06);border-left:3px solid var(--p,#ff5c9a);border-radius:8px;padding:3px 7px;font-size:12px;margin-bottom:4px}
 .dmact{display:flex;gap:6px;margin-top:4px}.dmact button{border:0;border-radius:99px;background:#fff;box-shadow:0 2px 0 #f3d3e3;padding:5px 10px;font-size:12px}
 .stk{display:flex;flex-wrap:wrap;gap:6px;background:#fff;border-radius:14px;padding:8px;margin-bottom:6px;max-height:130px;overflow:auto}.stk button{border:0;background:#fff0f6;border-radius:12px;width:54px;height:54px;font-size:38px;padding:0}
+
+.avatar{overflow:hidden}.avatar img.ph{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}

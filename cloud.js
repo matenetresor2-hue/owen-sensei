@@ -10,7 +10,7 @@ const setStatus=s=>{status=s;window.render&&window.view===window.vSettings&&wind
 async function push(){const u=auth.currentUser;if(!u)return;
  try{const S=window.S;const wk=window.weekId();
   await setDoc(doc(db,"users",u.uid),{pseudo:String(S.name).slice(0,16),total:S.total,weekId:S.wk===wk?S.wk:wk,weekPts:S.wk===wk?(S.wp||0):0,streak:S.streak,mascot:S.eq.mascot,badge:S.eq.badge||"",frame:S.eq.frame||"",bg:S.eq.bg||"",public:S.public!==false,data:JSON.stringify(S),updatedAt:serverTimestamp()});
-  const pub={pseudo:String(S.name).slice(0,16),streak:S.streak,mascot:S.eq.mascot,badge:(S.slots&&S.slots[0])||"",badges:(S.slots||[]).filter(Boolean).slice(0,6),frame:S.eq.frame||"",bg:S.eq.bg||""};
+  const pub={pseudo:String(S.name).slice(0,16),streak:S.streak,mascot:S.eq.mascot,badge:(S.slots&&S.slots[0])||"",badges:(S.slots||[]).filter(Boolean).slice(0,6),frame:S.eq.frame||"",bg:S.eq.bg||"",photo:(S.usePhoto&&S.photo)?S.photo:""};
   const wp=S.wk===wk?(S.wp||0):0;
   if(S.public!==false&&!S.banned){await setDoc(doc(db,"board",u.uid),{...pub,total:S.total,updatedAt:serverTimestamp()});
    await setDoc(doc(db,"weekly",wk,"players",u.uid),{...pub,pts:wp,updatedAt:serverTimestamp()})}

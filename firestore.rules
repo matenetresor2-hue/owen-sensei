@@ -27,6 +27,7 @@ service cloud.firestore {
       return d.pseudo is string && d.pseudo.size() >= 2 && d.pseudo.size() <= 16
         && d.streak is int && d.streak >= 0 && d.streak <= 5000
         && d.mascot is string && d.badge is string && d.frame is string && d.bg is string
+        && (!('photo' in d) || (d.photo is string && d.photo.size() <= 8000))
         && (!('badges' in d) || (d.badges is list && d.badges.size() <= 6));
     }
     match /board/{uid} {
