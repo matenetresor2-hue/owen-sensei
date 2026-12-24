@@ -30,7 +30,7 @@ function importCode(c){try{const o=JSON.parse(decodeURIComponent(escape(atob(c.t
 let tab="home",view=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function nav(){const t=[["home","🏠","Accueil"],["learn","📚","Leçons"],["games","🎮","Jeux"],["chat","💬","Chat"],["me","👤","Profil"]];
- const dot={home:(typeof CH!=="undefined"&&CH.todo>0)||(typeof RW!=="undefined"&&!!RW),games:(typeof TT!=="undefined"&&TT.todo>0)||(typeof RM!=="undefined"&&RM.todo>0)||(typeof DU!=="undefined"&&DU.todo>0),me:typeof GF!=="undefined"&&GF.todo>0};
+ const dot={home:(typeof CH!=="undefined"&&CH.todo>0)||(typeof RW!=="undefined"&&!!RW),games:(typeof TT!=="undefined"&&TT.todo>0)||(typeof RM!=="undefined"&&RM.todo>0)||(typeof DU!=="undefined"&&DU.todo>0),chat:typeof DM!=="undefined"&&DM.todo>0,me:typeof GF!=="undefined"&&GF.todo>0};
  $("#nav").innerHTML=t.map(x=>`<button class="${tab===x[0]?"on":""}" onclick="go('${x[0]}')"><span>${x[1]}${dot[x[0]]?'<i class="dot"></i>':""}</span>${x[2]}</button>`).join("")}
 function go(t){FX.sound("tap");view=null;if(t==="board"){tab="home";view=vBoard;if(typeof B!=="undefined"&&Cloud&&Cloud.user&&Cloud.user())B.rows=null}else if(t==="shop"){tab="me";view=vShop}else tab=t;render()}
 const back=()=>{view=null;render()};
@@ -143,7 +143,7 @@ let CURP=null;
 function showP(i){const p=B.rows[i];if(!p)return;CURP=p;view=()=>vPlayer(p);render()}
 function vPlayer(p){const b=p.badge&&item(p.badge);const g=p.bg&&item(p.bg);
  return`<button class="btn w sm" onclick="view=vBoard;render()">← Classement</button><div class="hero" style="${g?"background:"+g[3]:""}">${avatarOf(p,96)}${slotsHTML(p.badges||(p.badge?[p.badge]:[]),false)}<h2>${esc(p.pseudo)}</h2><span class="pill">${rankName(p.total||0)}</span><p>${p.total!=null?p.total+" points au total":""}</p><p>🔥 Série : ${p.streak||0} jour(s)</p></div>
- ${p.uid&&Cloud.user()&&p.uid!==Cloud.user().uid?`<button class="btn b" onclick="giftFor('',CURP)">🎁 Offrir un cadeau</button><button class="btn" onclick="newCh(CURP)">⚔️ Défier ce joueur</button><button class="btn b" onclick="tInvite(CURP)">⭕❌ Morpion en ligne</button><button class="btn w" onclick="reportP('${p.uid}','${esc(p.pseudo).replace(/'/g,"")}')">🚩 Signaler ce joueur</button>`:""}`}
+ ${p.uid&&Cloud.user()&&p.uid!==Cloud.user().uid?`<button class="btn b" onclick="giftFor('',CURP)">🎁 Offrir un cadeau</button><button class="btn" onclick="newCh(CURP)">⚔️ Défier ce joueur</button><button class="btn g" onclick="dmAddFriend(CURP)">💌 Ajouter en ami</button><button class="btn b" onclick="tInvite(CURP)">⭕❌ Morpion en ligne</button><button class="btn w" onclick="reportP('${p.uid}','${esc(p.pseudo).replace(/'/g,"")}')">🚩 Signaler ce joueur</button>`:""}`}
 async function reportP(uid,ps){const why=prompt("Pourquoi signaler ce joueur ?\n1 = Pseudo inapproprié\n2 = Triche\n3 = Autre\n(écris 1, 2 ou 3)");
  const m={"1":"Pseudo inapproprié","2":"Triche","3":"Autre"}[(why||"").trim()];if(!m)return;
  const e=await Cloud.report(uid,ps,m);toast(e||"🚩 Signalement envoyé, merci !")}
@@ -151,7 +151,7 @@ async function reportP(uid,ps){const why=prompt("Pourquoi signaler ce joueur ?\n
 const ADMIN="matenetresor2@gmail.com";
 const isAdm=()=>window.Cloud&&Cloud.user()&&(Cloud.user().email||"").toLowerCase()===ADMIN;
 let MOD={rep:null,bans:null,crep:null,muted:null,err:""};
-async function loadMod(){try{MOD.err="";[MOD.rep,MOD.bans,MOD.crep,MOD.muted]=await Promise.all([Cloud.reports(),Cloud.bans(),Cloud.chatReports(),Cloud.muted()])}catch(e){MOD.err="Erreur de chargement (règles publiées ?)"}if(view===vMod)render()}
+async function loadMod(){try{MOD.err="";[MOD.rep,MOD.bans,MOD.crep,MOD.muted]=await Promise.all([Cloud.reports(),Cloud.bans(),Cloud.chatReports(),Cloud.muted()]);MOD.drep=await Cloud.dmReports().catch(()=>[])}catch(e){MOD.err="Erreur de chargement (règles publiées ?)"}if(view===vMod)render()}
 function vMod(){if(!isAdm())return`<button class="btn w sm" onclick="view=vSettings;render()">← Retour</button><p>Accès réservé.</p>`;
  if(!MOD.rep&&!MOD.err)setTimeout(loadMod,0);
  let h=`<button class="btn w sm" onclick="view=vSettings;render()">← Retour</button><h2>🛠️ Modération</h2>`;
@@ -159,10 +159,14 @@ function vMod(){if(!isAdm())return`<button class="btn w sm" onclick="view=vSetti
  if(!MOD.rep)return h+`<div class="card">Chargement…</div>`;
  h+=`<h3>Signalements (${MOD.rep.length})</h3>`+(MOD.rep.length?MOD.rep.map((r,i)=>`<div class="card"><b>${esc(r.pseudo)}</b><br><small>Motif : ${esc(r.why)}</small><br><button class="btn y sm" onclick="modBan(${i})">🚫 Masquer</button> <button class="btn w sm" onclick="modIgn(${i})">Ignorer</button></div>`).join(""):`<div class="card">Aucun signalement 🎉</div>`);
  h+=`<h3>Joueurs masqués (${MOD.bans.length})</h3>`+(MOD.bans.length?MOD.bans.map((b,i)=>`<div class="card"><b>${esc(b.pseudo||"?")}</b> <button class="btn g sm" onclick="modUn(${i})">Rétablir</button></div>`).join(""):`<div class="card">Aucun joueur masqué</div>`);
+ h+=`<h3>Messages privés signalés (${(MOD.drep||[]).length})</h3>`+((MOD.drep||[]).length?MOD.drep.map((r,i)=>`<div class="card"><b>${esc(r.fromName)}</b><br><small>« ${r.stk?"🎭 sticker":esc(r.text)} »</small><br><button class="btn y sm" onclick="modDmDel(${i})">🗑 Supprimer</button> <button class="btn y sm" onclick="modDmMute(${i})">🔇 Silence</button> <button class="btn w sm" onclick="modDmIgn(${i})">Ignorer</button></div>`).join(""):`<div class="card">Aucun message privé signalé 🎉</div>`);
  h+=`<h3>Messages signalés (${MOD.crep.length})</h3>`+(MOD.crep.length?MOD.crep.map((r,i)=>`<div class="card"><b>${esc(r.pseudo)}</b><br><small>« ${esc(r.text)} »</small><br><button class="btn y sm" onclick="modMsgDel(${i})">🗑 Supprimer</button> <button class="btn y sm" onclick="modMsgMute(${i})">🔇 Silence</button> <button class="btn w sm" onclick="modMsgIgn(${i})">Ignorer</button></div>`).join(""):`<div class="card">Aucun message signalé 🎉</div>`);
  h+=`<h3>Joueurs au silence (${MOD.muted.length})</h3>`+(MOD.muted.length?MOD.muted.map((b,i)=>`<div class="card"><b>${esc(b.pseudo||"?")}</b> <button class="btn g sm" onclick="modUnmute(${i})">Rétablir</button></div>`).join(""):`<div class="card">Personne au silence</div>`);
  h+=`<h3>Entretien du salon</h3><button class="btn w" onclick="modPurge()">🧹 Supprimer les messages de plus de 7 jours</button><button class="btn w" onclick="modClear()">⚠️ Vider tout le salon</button>`;
  return h}
+async function modDmDel(i){const r=MOD.drep[i];try{await Cloud.dmDelMsg(r.pid,r.mid);await Cloud.dmDismiss(r.id);toast("Message supprimé")}catch(e){toast("Erreur")}MOD.rep=null;loadMod()}
+async function modDmMute(i){const r=MOD.drep[i];try{await Cloud.mute(r.from,r.fromName);await Cloud.dmDelMsg(r.pid,r.mid).catch(()=>{});await Cloud.dmDismiss(r.id);toast("Joueur réduit au silence")}catch(e){toast("Erreur")}MOD.rep=null;loadMod()}
+async function modDmIgn(i){try{await Cloud.dmDismiss(MOD.drep[i].id)}catch(e){}MOD.rep=null;loadMod()}
 async function modMsgDel(i){const r=MOD.crep[i];try{await Cloud.chatDelete(r.cid);await Cloud.chatDismiss(r.id);toast("Message supprimé")}catch(e){toast("Erreur")}MOD.rep=null;loadMod()}
 async function modMsgMute(i){const r=MOD.crep[i];try{await Cloud.mute(r.author,r.pseudo);await Cloud.chatDelete(r.cid).catch(()=>{});await Cloud.chatDismiss(r.id);toast("Joueur réduit au silence")}catch(e){toast("Erreur")}MOD.rep=null;loadMod()}
 async function modMsgIgn(i){try{await Cloud.chatDismiss(MOD.crep[i].id)}catch(e){toast("Erreur")}MOD.rep=null;loadMod()}

@@ -49,6 +49,26 @@ window.Cloud={ready:true,
  duelWatch(cb){return onSnapshot(this.duelQ(),s=>cb(s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})}))),e=>cb(null,e))},
  duelGame(id,cb){return onSnapshot(doc(db,"duels",id),s=>cb(s.exists()?{id:s.id,...s.data({serverTimestamps:"estimate"})}:null),e=>cb(null,e))},
  async duelUpdate(id,p){await updateDoc(doc(db,"duels",id),{...p,upd:serverTimestamp()})},
+ dmPid(a,b){return a<b?a+"_"+b:b+"_"+a},
+ async dmReq(to){const u=auth.currentUser,a=u.uid<to.uid?u.uid:to.uid,b=u.uid<to.uid?to.uid:u.uid,me=String(window.S.name).slice(0,16),he=String(to.pseudo).slice(0,16);
+  await setDoc(doc(db,"friends",a+"_"+b),{a,b,players:[a,b],an:a===u.uid?me:he,bn:a===u.uid?he:me,st:"pending",from:u.uid,lm:"",lt:0,lf:"",ra:0,rb:0,created:serverTimestamp(),upd:serverTimestamp()})},
+ dmQ(){return query(collection(db,"friends"),where("players","array-contains",auth.currentUser.uid),limit(120))},
+ async dmList(){const s=await getDocs(this.dmQ());return s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})}))},
+ dmWatch(cb){return onSnapshot(this.dmQ(),s=>cb(s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})}))),e=>cb(null,e))},
+ async dmAccept(id){await updateDoc(doc(db,"friends",id),{st:"ok",upd:serverTimestamp()})},
+ async dmRemove(id){await deleteDoc(doc(db,"friends",id))},
+ async dmBlock(uid,name,pid){const u=auth.currentUser;await setDoc(doc(db,"blocks",u.uid+"_"+uid),{by:u.uid,to:uid,name:String(name).slice(0,16),at:serverTimestamp()});await deleteDoc(doc(db,"friends",pid)).catch(()=>{})},
+ async dmBlocks(){const s=await getDocs(query(collection(db,"blocks"),where("by","==",auth.currentUser.uid),limit(100)));return s.docs.map(d=>d.data())},
+ async dmUnblock(uid){await deleteDoc(doc(db,"blocks",auth.currentUser.uid+"_"+uid))},
+ async dmIsBanned(uid){return (await getDoc(doc(db,"banpub",uid))).exists()},
+ dmMsgs(pid,cb){return onSnapshot(query(collection(db,"friends",pid,"msgs"),orderBy("at","desc"),limit(60)),s=>cb(s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})).reverse()),e=>cb(null,e))},
+ async dmSend(pid,m){const u=auth.currentUser;await addDoc(collection(db,"friends",pid,"msgs"),{from:u.uid,text:String(m.text).slice(0,300),stk:String(m.stk).slice(0,12),rt:String(m.rt).slice(0,60),rn:String(m.rn).slice(0,16),at:serverTimestamp(),exp:Timestamp.fromMillis(Date.now()+30*864e5)});
+  await updateDoc(doc(db,"friends",pid),{lm:String(m.prev).slice(0,40),lt:Date.now(),lf:u.uid,upd:serverTimestamp()})},
+ async dmRead(pid,isA){await updateDoc(doc(db,"friends",pid),{[isA?"ra":"rb"]:Date.now(),upd:serverTimestamp()})},
+ async dmDelMsg(pid,id){await deleteDoc(doc(db,"friends",pid,"msgs",id))},
+ async dmReport(pid,m,name){const u=auth.currentUser;await setDoc(doc(db,"dmreports",u.uid+"_"+m.id),{by:u.uid,pid,mid:m.id,from:m.from,fromName:String(name).slice(0,16),text:String(m.text).slice(0,300),stk:String(m.stk).slice(0,12),at:serverTimestamp()})},
+ async dmReports(){const r=await getDocs(query(collection(db,"dmreports"),orderBy("at","desc"),limit(50)));return r.docs.map(d=>({id:d.id,...d.data()}))},
+ async dmDismiss(id){await deleteDoc(doc(db,"dmreports",id))},
  async giftSend(to,item,msg){const u=auth.currentUser;const r=await addDoc(collection(db,"gifts"),{from:u.uid,fromPseudo:String(window.S.name).slice(0,16),to:to.uid,toPseudo:String(to.pseudo).slice(0,16),players:[u.uid,to.uid],item:String(item),msg:String(msg).slice(0,100),status:"pending",refunded:false,exp:Date.now()+7*864e5,created:serverTimestamp()});return r.id},
  async gifts(){const u=auth.currentUser;const r=await getDocs(query(collection(db,"gifts"),where("players","array-contains",u.uid),limit(100)));return r.docs.map(d=>({id:d.id,...d.data()}))},
  async giftUpdate(id,data){await updateDoc(doc(db,"gifts",id),data)},
@@ -74,9 +94,9 @@ window.Cloud={ready:true,
  async report(uid,pseudo,why){const u=auth.currentUser;try{await setDoc(doc(db,"reports",u.uid+"_"+uid),{target:uid,pseudo:String(pseudo).slice(0,16),by:u.uid,why:String(why).slice(0,40),at:serverTimestamp()});return""}catch(e){return e&&e.code==="permission-denied"?"Déjà signalé (merci !)":err(e)}},
  async reports(){const r=await getDocs(query(collection(db,"reports"),orderBy("at","desc"),limit(50)));return r.docs.map(d=>({id:d.id,...d.data()}))},
  async dismiss(id){await deleteDoc(doc(db,"reports",id))},
- async ban(uid,pseudo){await setDoc(doc(db,"banned",uid),{pseudo:String(pseudo).slice(0,16),at:serverTimestamp()});
+ async ban(uid,pseudo){await setDoc(doc(db,"banned",uid),{pseudo:String(pseudo).slice(0,16),at:serverTimestamp()});await setDoc(doc(db,"banpub",uid),{at:serverTimestamp()}).catch(()=>{});
   await deleteDoc(doc(db,"board",uid)).catch(()=>{});await deleteDoc(doc(db,"weekly",window.weekId(),"players",uid)).catch(()=>{})},
- async unban(uid){await deleteDoc(doc(db,"banned",uid))},
+ async unban(uid){await deleteDoc(doc(db,"banned",uid));await deleteDoc(doc(db,"banpub",uid)).catch(()=>{})},
  async bans(){const r=await getDocs(query(collection(db,"banned"),limit(100)));return r.docs.map(d=>({id:d.id,...d.data()}))},
  async top(kind){const wk=window.weekId();const col=kind==="week"?collection(db,"weekly",wk,"players"):collection(db,"board");
   const f=kind==="week"?"pts":"total";const r=await getDocs(query(col,orderBy(f,"desc"),limit(50)));
@@ -90,5 +110,5 @@ window.Cloud={ready:true,
  async reset(m){try{await sendPasswordResetEmail(auth,m);return""}catch(e){return err(e)}},
  async logout(){await signOut(auth);status=""},
  async remove(){const u=auth.currentUser;try{await deleteDoc(doc(db,"users",u.uid));await deleteDoc(doc(db,"board",u.uid)).catch(()=>{});await deleteDoc(doc(db,"weekly",window.weekId(),"players",u.uid)).catch(()=>{});await deleteDoc(doc(db,"members",u.uid));await deleteUser(u);return""}catch(e){return err(e)}}};
-onAuthStateChanged(auth,async u=>{window.CU=u;window.CUready=true;if(u)await pull(u);window.render&&window.render();if(u&&window.loadCh)window.loadCh(true);if(u&&window.checkReward)window.checkReward();if(u&&window.loadGifts)window.loadGifts(true);if(u&&window.loadTtt)window.loadTtt(true);if(u&&window.loadRoomInv)window.loadRoomInv(true);if(u&&window.loadDuels)window.loadDuels(true)});
+onAuthStateChanged(auth,async u=>{window.CU=u;window.CUready=true;if(u)await pull(u);window.render&&window.render();if(u&&window.loadCh)window.loadCh(true);if(u&&window.checkReward)window.checkReward();if(u&&window.loadGifts)window.loadGifts(true);if(u&&window.loadTtt)window.loadTtt(true);if(u&&window.loadRoomInv)window.loadRoomInv(true);if(u&&window.loadDuels)window.loadDuels(true);if(u&&window.loadFriends)window.loadFriends(true)});
 window.dispatchEvent(new Event("cloud-ready"));

@@ -265,6 +265,66 @@ service cloud.firestore {
       );
       allow delete: if connecte() && request.auth.uid in resource.data.players;
     }
+    match /friends/{pid} {
+      function fn() { return request.resource.data; }
+      function fkeys() { return fn().keys().hasOnly(['a', 'b', 'players', 'an', 'bn', 'st', 'from', 'lm', 'lt', 'lf', 'ra', 'rb', 'created', 'upd']); }
+      function other() { return fn().a == request.auth.uid ? fn().b : fn().a; }
+      function fsame() { return fn().a == resource.data.a && fn().b == resource.data.b && fn().players == resource.data.players
+        && fn().an == resource.data.an && fn().bn == resource.data.bn && fn().from == resource.data.from && fn().created == resource.data.created && fn().upd == request.time; }
+      allow read: if connecte() && request.auth.uid in resource.data.players;
+      allow create: if connecte() && !banni()
+        && fn().a is string && fn().b is string && fn().a < fn().b && pid == fn().a + '_' + fn().b
+        && fn().players == [fn().a, fn().b] && request.auth.uid in fn().players && fn().from == request.auth.uid && fn().st == 'pending'
+        && fn().an is string && fn().an.size() <= 16 && fn().bn is string && fn().bn.size() <= 16
+        && fn().lm == '' && fn().lt == 0 && fn().lf == '' && fn().ra == 0 && fn().rb == 0
+        && fn().created == request.time && fn().upd == request.time
+        && !exists(/databases/$(database)/documents/blocks/$(other() + '_' + request.auth.uid))
+        && fkeys();
+      allow update: if connecte() && !banni() && request.auth.uid in resource.data.players && fkeys() && fsame() && (
+        (resource.data.st == 'pending' && request.auth.uid != resource.data.from && fn().st == 'ok'
+          && fn().lm == resource.data.lm && fn().lt == resource.data.lt && fn().lf == resource.data.lf && fn().ra == resource.data.ra && fn().rb == resource.data.rb)
+        || (resource.data.st == 'ok' && fn().st == 'ok' && fn().diff(resource.data).affectedKeys().hasOnly(['lm', 'lt', 'lf', 'upd'])
+          && fn().lf == request.auth.uid && fn().lm is string && fn().lm.size() <= 40 && fn().lt is number)
+        || (resource.data.st == 'ok' && fn().st == 'ok' && request.auth.uid == resource.data.a && fn().diff(resource.data).affectedKeys().hasOnly(['ra', 'upd']) && fn().ra is number)
+        || (resource.data.st == 'ok' && fn().st == 'ok' && request.auth.uid == resource.data.b && fn().diff(resource.data).affectedKeys().hasOnly(['rb', 'upd']) && fn().rb is number)
+      );
+      allow delete: if connecte() && request.auth.uid in resource.data.players;
+      match /msgs/{mid} {
+        function pr() { return get(/databases/$(database)/documents/friends/$(pid)).data; }
+        function oth() { return pr().players[0] == request.auth.uid ? pr().players[1] : pr().players[0]; }
+        function mn() { return request.resource.data; }
+        allow read: if connecte() && request.auth.uid in pr().players;
+        allow create: if connecte() && !banni() && !muet() && request.auth.uid in pr().players && pr().st == 'ok'
+          && !exists(/databases/$(database)/documents/blocks/$(oth() + '_' + request.auth.uid))
+          && !exists(/databases/$(database)/documents/blocks/$(request.auth.uid + '_' + oth()))
+          && mn().from == request.auth.uid && mn().text is string && mn().text.size() <= 300 && mn().stk is string && mn().stk.size() <= 12
+          && (mn().text.size() >= 1 || mn().stk.size() >= 1)
+          && mn().rt is string && mn().rt.size() <= 60 && mn().rn is string && mn().rn.size() <= 16
+          && mn().at == request.time && mn().exp is timestamp && mn().exp > request.time && mn().exp <= request.time + duration.value(31, 'd')
+          && mn().keys().hasOnly(['from', 'text', 'stk', 'rt', 'rn', 'at', 'exp']);
+        allow delete: if connecte() && (resource.data.from == request.auth.uid || admin());
+      }
+    }
+    match /blocks/{bid} {
+      allow read: if connecte() && resource.data.by == request.auth.uid;
+      allow create: if connecte() && request.resource.data.by == request.auth.uid && request.resource.data.to is string
+        && bid == request.auth.uid + '_' + request.resource.data.to && request.resource.data.name is string && request.resource.data.name.size() <= 16
+        && request.resource.data.keys().hasOnly(['by', 'to', 'name', 'at']);
+      allow delete: if connecte() && resource.data.by == request.auth.uid;
+    }
+    match /banpub/{uid} {
+      allow read: if connecte();
+      allow write: if admin();
+    }
+    match /dmreports/{rid} {
+      allow create: if connecte() && request.resource.data.by == request.auth.uid
+        && request.resource.data.text is string && request.resource.data.text.size() <= 300
+        && request.resource.data.fromName is string && request.resource.data.fromName.size() <= 16
+        && request.resource.data.pid is string && request.resource.data.mid is string && request.resource.data.from is string && request.resource.data.stk is string
+        && request.resource.data.at == request.time
+        && request.resource.data.keys().hasOnly(['by', 'pid', 'mid', 'from', 'fromName', 'text', 'stk', 'at']);
+      allow read, delete: if admin();
+    }
     match /{autre=**} { allow read, write: if false; }
   }
 }
