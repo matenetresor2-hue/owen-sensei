@@ -36,7 +36,7 @@ function rmSettle(r){const me=rmMe();if(!me||r.st!=="done"||!r.players.includes(
  let p=0;if(r.game==="never"){if(r.rd>=3)p=r.win===me?RM_WIN:RM_PART}else if(r.rd>=5)p=RM_PART;
  if(p>0){const g=add(p);save();toast("🎉 Partie terminée ! +"+g+" points");if(r.win===me){FX.sound("win");FX.burst("big")}}else save()}
 async function rmSearch(){const t=($("#rsrch")||{}).value||"";RM.msg="";RM.res=[];if(t.trim().length<2){RM.msg="Écris au moins 2 lettres";return render()}
- try{RM.res=(await Cloud.search(t)).filter(p=>p.uid!==rmMe());if(!RM.res.length)RM.msg="Aucun joueur trouvé (respecte les majuscules)"}catch(e){RM.msg="Recherche impossible"}render()}
+ try{RM.res=(await Cloud.search(t)).filter(p=>p.uid!==rmMe());if(!RM.res.length)RM.msg="Aucun joueur trouvé"}catch(e){RM.msg="Recherche impossible"}render()}
 async function rmInvite(i){const p=RM.res[i];if(!p)return;try{await Cloud.roomInvite(RM.code,p.uid);toast("Invitation envoyée à "+p.pseudo)}catch(e){toast("Invitation impossible")}}
 const rmName=(r,u)=>esc((r.names||{})[u]||"?");
 function vRoomHome(){let h=`<button class="btn w sm" onclick="view=null;render()">← Jeux</button><h2>🌍 Salle entre amis</h2>

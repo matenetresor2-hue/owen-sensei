@@ -45,7 +45,7 @@ function vChRes(){const r=RES;
  const t=r.win>0?["🏆","Victoire !"]:r.win===0?["🤝","Égalité !"]:["💪","Défaite…"];
  return`<div class="hero"><div class="mascot">${t[0]}</div><h2>${t[1]}</h2><p>Toi <b>${r.ok}</b> – <b>${r.other}</b> ${esc(r.opp)}</p>${r.gain?`<b>+${r.gain} points</b>`:`<small>Pas de points cette fois, retente ta chance !</small>`}</div><button class="btn" onclick="openCh()">Mes défis</button>`}
 async function chSearch(){const t=($("#srch")||{}).value||"";CHS.msg="";CHS.res=null;if(t.trim().length<2){CHS.msg="Écris au moins 2 lettres";return render()}
- try{CHS.res=(await Cloud.search(t)).filter(p=>p.uid!==myUid());if(!CHS.res.length)CHS.msg="Aucun joueur trouvé (respecte les majuscules)"}catch(e){CHS.msg="Recherche impossible"}render()}
+ try{CHS.res=(await Cloud.search(t)).filter(p=>p.uid!==myUid());if(!CHS.res.length)CHS.msg="Aucun joueur trouvé"}catch(e){CHS.msg="Recherche impossible"}render()}
 async function chRandom(){try{const l=(await Cloud.top("total")).filter(p=>p.uid!==myUid());if(!l.length)return toast("Aucun adversaire disponible");newCh(l[Math.floor(Math.random()*l.length)])}catch(e){toast("Erreur de connexion")}}
 function chRow(c,me){const opp=c.from===me?c.toPseudo:c.fromPseudo,role=c.from===me?"from":"to",ex=chExpired(c);let st="",act="";
  if(c.status==="declined")st="🚫 Refusé";

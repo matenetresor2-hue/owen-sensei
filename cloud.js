@@ -99,7 +99,10 @@ window.Cloud={ready:true,
  async myWeek(wk){const u=auth.currentUser;const r=await getDoc(doc(db,"weekly",wk,"players",u.uid));return r.exists()?r.data():null},
  async rankWeek(wk,val){const r=await getCountFromServer(query(collection(db,"weekly",wk,"players"),where("pts",">",val)));return r.data().count+1},
  async claim(wk,rank,prize){const u=auth.currentUser;try{await setDoc(doc(db,"claims",u.uid+"_"+wk),{wk,rank,prize:String(prize).slice(0,30),at:serverTimestamp()});return""}catch(e){return e&&e.code==="permission-denied"?"dup":err(e)}},
- async search(t){t=String(t).trim();if(t.length<2)return[];const r=await getDocs(query(collection(db,"board"),where("pseudo",">=",t),where("pseudo","<=",t+"\uf8ff"),orderBy("pseudo"),limit(10)));return r.docs.map(d=>({uid:d.id,...d.data()}))},
+ async name(uid){const s=await getDoc(doc(db,"board",uid));return s.exists()?s.data().pseudo:null},
+ async search(t){t=String(t).trim();if(t.length<2)return[];const lo=t.toLowerCase(),cap=lo.charAt(0).toUpperCase()+lo.slice(1);const vs=[...new Set([t,lo,cap,t.toUpperCase()])];const seen={},out=[];
+  for(const v of vs){try{const r=await getDocs(query(collection(db,"board"),where("pseudo",">=",v),where("pseudo","<=",v+"\uf8ff"),orderBy("pseudo"),limit(10)));r.docs.forEach(d=>{if(!seen[d.id]){seen[d.id]=1;out.push({uid:d.id,...d.data()})}})}catch(e){if(v===t)throw e}}
+  const q=lo;return out.filter(p=>String(p.pseudo).toLowerCase().startsWith(q)).slice(0,12)},
  async newChallenge(to,qs){const u=auth.currentUser;const r=await addDoc(collection(db,"challenges"),{from:u.uid,fromPseudo:String(window.S.name).slice(0,16),to:to.uid,toPseudo:String(to.pseudo).slice(0,16),players:[u.uid,to.uid],qs,fromScore:null,fromTime:null,toScore:null,toTime:null,status:"pending",winner:"",claimedFrom:false,claimedTo:false,exp:Date.now()+48*36e5,created:serverTimestamp()});return r.id},
  async challenges(){const u=auth.currentUser;const r=await getDocs(query(collection(db,"challenges"),where("players","array-contains",u.uid),limit(60)));return r.docs.map(d=>({id:d.id,...d.data()}))},
  async chUpdate(id,data){await updateDoc(doc(db,"challenges",id),data)},

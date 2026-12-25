@@ -4,7 +4,7 @@ let CHSUB="salon";
 let DM={fr:null,un:null,pid:null,mun:null,msgs:null,sub:"disc",todo:0,bans:{},last:0,reply:null,stk:false,sel:null,res:[],msg:"",err:"",blocks:null,lastSend:0,muted:false};
 const dmMe=()=>myUid();
 const dmOther=f=>f.a===dmMe()?f.b:f.a;
-const dmOName=f=>f.a===dmMe()?f.bn:f.an;
+const dmOName=f=>f.a===dmMe()?nameOf(f.b,f.bn):nameOf(f.a,f.an);
 const dmMyRead=f=>f.a===dmMe()?f.ra:f.rb;
 const dmTheirRead=f=>f.a===dmMe()?f.rb:f.ra;
 const dmUnread=f=>f.st==="ok"&&f.lf&&f.lf!==dmMe()&&f.lt>dmMyRead(f);
@@ -39,7 +39,7 @@ function dmRoot(){dmWatch();const me=dmMe();let h=topbar()+chTabs();
  return h}
 const dmAvatar=f=>{const n=dmOName(f)||"?",h=[...n].reduce((x,c)=>x+c.charCodeAt(0),0)%360;return `<div style="width:44px;height:44px;border-radius:50%;background:hsl(${h},75%,78%);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#fff">${esc(n[0].toUpperCase())}</div>`};
 async function dmSearch(){const t=($("#dmsrch")||{}).value||"";DM.msg="";DM.res=[];if(t.trim().length<2){DM.msg="Écris au moins 2 lettres";return render()}
- try{DM.res=(await Cloud.search(t)).filter(p=>p.uid!==dmMe());DM.av=DM.av||{};DM.res.forEach(p=>DM.av[p.uid]=p.mascot);if(!DM.res.length)DM.msg="Aucun joueur trouvé (respecte les majuscules)"}catch(e){DM.msg="Recherche impossible"}render()}
+ try{DM.res=(await Cloud.search(t)).filter(p=>p.uid!==dmMe());DM.av=DM.av||{};DM.res.forEach(p=>DM.av[p.uid]=p.mascot);if(!DM.res.length)DM.msg="Aucun joueur trouvé"}catch(e){DM.msg="Recherche impossible"}render()}
 async function dmAddFriend(p){if(!dmMe())return toast("Connecte-toi d'abord");if(!p||!p.uid)return;
  const ex=(DM.fr||[]).find(f=>dmOther(f)===p.uid);if(ex)return toast(ex.st==="ok"?"Vous êtes déjà amis 😊":"Une demande est déjà en cours");
  if((DM.fr||[]).filter(f=>f.st==="ok").length>=DM_MAX_FRIENDS)return toast("Limite de "+DM_MAX_FRIENDS+" amis atteinte");

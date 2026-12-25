@@ -37,7 +37,7 @@ function vTtt(){const me=tMe();let h=`<button class="btn w sm" onclick="view=vGa
  if(done.length)h+=`<h3>Dernières parties</h3>`+done.map(g=>{const s=tSym(g);return`<div class="card">${g.res==="="?"🤝 Égalité":g.res===s?"🏆 Victoire":"😿 Défaite"} contre <b>${esc(tOpp(g))}</b>${g.ff?" <small>(abandon)</small>":""}</div>`}).join("");
  return h}
 async function tSearch(){const t=($("#tsrch")||{}).value||"";TT.msg="";TT.res=[];if(t.trim().length<2){TT.msg="Écris au moins 2 lettres";return render()}
- try{TT.res=(await Cloud.search(t)).filter(p=>p.uid!==tMe());if(!TT.res.length)TT.msg="Aucun joueur trouvé (respecte les majuscules)"}catch(e){TT.msg="Recherche impossible"}render()}
+ try{TT.res=(await Cloud.search(t)).filter(p=>p.uid!==tMe());if(!TT.res.length)TT.msg="Aucun joueur trouvé"}catch(e){TT.msg="Recherche impossible"}render()}
 async function tInvite(p){if(!tMe())return toast("Connecte-toi d'abord");if(!p||!p.uid)return;
  if((TT.list||[]).filter(g=>g.st==="wait"&&g.x===tMe()&&tFresh(g)).length>=3)return toast("Tu as déjà 3 invitations en attente");
  try{const id=await Cloud.tttCreate(p);FX.sound("tap");toast("Invitation envoyée à "+p.pseudo);tOpen(id,true)}catch(e){toast("Impossible d'inviter (règles publiées ?)")}}

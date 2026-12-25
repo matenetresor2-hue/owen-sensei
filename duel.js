@@ -35,8 +35,8 @@ function vDuels(){const me=tMe();let h=`<button class="btn w sm" onclick="view=n
  if(done.length)h+=`<h3>Dernières parties</h3>`+done.map(g=>{const s=dSym(g);return`<div class="card">${g.res==="="?"🤝":g.res===s?"🏆":"😿"} ${I(g)} contre <b>${esc(dOpp(g))}</b>${g.ff?" <small>(abandon)</small>":""}</div>`}).join("");
  return h}
 async function dSearch(){const t=($("#dsrch")||{}).value||"";DU.msg="";DU.res=[];if(t.trim().length<2){DU.msg="Écris au moins 2 lettres";return render()}
- try{DU.res=(await Cloud.search(t)).filter(p=>p.uid!==tMe());if(!DU.res.length)DU.msg="Aucun joueur trouvé (respecte les majuscules)"}catch(e){DU.msg="Recherche impossible"}render()}
-async function dInvite(p,g){g=g||DU.sel;if(!tMe())return toast("Connecte-toi d'abord");if(!p||!p.uid)return;
+ try{DU.res=(await Cloud.search(t)).filter(p=>p.uid!==tMe());if(!DU.res.length)DU.msg="Aucun joueur trouvé"}catch(e){DU.msg="Recherche impossible"}render()}
+async function dInvite(p,g){g=g||DU.sel;DU.sel=g;if(!tMe())return toast("Connecte-toi d'abord");if(!p||!p.uid)return;
  if((DU.list||[]).filter(x=>x.st==="wait"&&x.x===tMe()&&dFresh(x)).length>=3)return toast("Tu as déjà 3 invitations en attente");
  try{const id=await Cloud.duelCreate(g,p);FX.sound("tap");toast("Invitation envoyée à "+p.pseudo);dOpen(id,true)}catch(e){toast("Impossible d'inviter (règles publiées ?)")}}
 function dOpen(id,fresh){DU.gid=id;DU.sig="";DU.g=(DU.list||[]).find(g=>g.id===id)||(fresh?{id,g:DU.sel,st:"wait",x:tMe(),xn:S.name,on:"…",o:"",b:"",t:"X",res:"",rd:0,px:"",po:"",sx:0,so:0,lp:"",kx:0,ko:0,created:Date.now(),upd:Date.now()}:null);view=vDuelGame;render();dStopGame();
