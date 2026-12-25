@@ -326,6 +326,46 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['by', 'pid', 'mid', 'from', 'fromName', 'text', 'stk', 'at']);
       allow read, delete: if admin();
     }
+    match /posts/{pid} {
+      function pn() { return request.resource.data; }
+      allow read: if connecte();
+      allow create: if connecte() && !banni() && !muet() && pn().uid == request.auth.uid
+        && pn().pseudo is string && pn().pseudo.size() >= 2 && pn().pseudo.size() <= 16
+        && pn().mascot is string && pn().mascot.size() <= 12 && pn().ph is string && pn().ph.size() <= 8000
+        && pn().text is string && pn().text.size() <= 300 && pn().photo is string && pn().photo.size() <= 90000
+        && pn().vid is string && pn().vid.size() <= 200
+        && (pn().vid == '' || pn().vid.matches('^https://((www[.]|m[.])?youtube[.]com|youtu[.]be|(www[.]|vm[.])?tiktok[.]com)/.*$'))
+        && (pn().text.size() > 0 || pn().photo.size() > 0 || pn().vid.size() > 0)
+        && pn().lk == [] && pn().cc == 0 && pn().at == request.time
+        && pn().exp is timestamp && pn().exp > request.time && pn().exp <= request.time + duration.value(31, 'd')
+        && pn().keys().hasOnly(['uid', 'pseudo', 'mascot', 'ph', 'text', 'photo', 'vid', 'lk', 'cc', 'at', 'exp']);
+      allow update: if connecte() && !banni() && (
+        (pn().diff(resource.data).affectedKeys().hasOnly(['lk']) && pn().lk.size() <= 3000 && (
+          (request.auth.uid in pn().lk && !(request.auth.uid in resource.data.lk) && pn().lk.size() == resource.data.lk.size() + 1 && pn().lk.hasAll(resource.data.lk))
+          || (!(request.auth.uid in pn().lk) && request.auth.uid in resource.data.lk && pn().lk.size() == resource.data.lk.size() - 1 && resource.data.lk.hasAll(pn().lk))))
+        || (pn().diff(resource.data).affectedKeys().hasOnly(['cc']) && pn().cc is int && pn().cc >= 0 && (pn().cc == resource.data.cc + 1 || pn().cc == resource.data.cc - 1))
+      );
+      allow delete: if connecte() && (resource.data.uid == request.auth.uid || admin());
+      match /comments/{cid} {
+        allow read: if connecte();
+        allow create: if connecte() && !banni() && !muet() && request.resource.data.uid == request.auth.uid
+          && request.resource.data.pseudo is string && request.resource.data.pseudo.size() >= 2 && request.resource.data.pseudo.size() <= 16
+          && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 200
+          && request.resource.data.at == request.time
+          && request.resource.data.keys().hasOnly(['uid', 'pseudo', 'text', 'at']);
+        allow delete: if connecte() && (resource.data.uid == request.auth.uid
+          || get(/databases/$(database)/documents/posts/$(pid)).data.uid == request.auth.uid || admin());
+      }
+    }
+    match /postreports/{rid} {
+      allow create: if connecte() && request.resource.data.by == request.auth.uid
+        && request.resource.data.pid is string && request.resource.data.cid is string && request.resource.data.author is string
+        && request.resource.data.authorName is string && request.resource.data.authorName.size() <= 16
+        && request.resource.data.text is string && request.resource.data.text.size() <= 300
+        && request.resource.data.hasPhoto is bool && request.resource.data.hasVid is bool && request.resource.data.at == request.time
+        && request.resource.data.keys().hasOnly(['by', 'pid', 'cid', 'author', 'authorName', 'text', 'hasPhoto', 'hasVid', 'at']);
+      allow read, delete: if admin();
+    }
     match /{autre=**} { allow read, write: if false; }
   }
 }

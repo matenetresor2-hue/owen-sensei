@@ -21,7 +21,7 @@ function dmHook(){const priv=tab==="chat"&&CHSUB==="priv"&&(!view||view===vDMCon
  if(dmMe()&&typeof DM!=="undefined"&&Date.now()-DM.last>120000&&!DM.un)loadFriends(true)}
 function dmWatch(){if(DM.un||!dmMe())return;DM.un=()=>{};DM.un=Cloud.dmWatch((l,e)=>{if(!l){DM.err="Chargement impossible (règles publiées ?)";if(tab==="chat")render();return}DM.err="";dmApply(l);if(tab==="chat"&&(!view||view===vDMConv))render()})}
 function chSub(s){CHSUB=s;view=null;render()}
-const chTabs=()=>`<div class="subtabs"><button class="${CHSUB==="salon"?"on":""}" onclick="chSub('salon')">🌍 Salon</button><button class="${CHSUB==="priv"?"on":""}" onclick="chSub('priv')">💌 Privé${DM.todo?`<i class="dot" style="position:static;display:inline-block;margin-left:5px"></i>`:""}</button></div>`;
+const chTabs=()=>`<div class="subtabs"><button class="${CHSUB==="salon"?"on":""}" onclick="chSub('salon')">🌍 Salon</button><button class="${CHSUB==="priv"?"on":""}" onclick="chSub('priv')">💌 Privé${DM.todo?`<i class="dot" style="position:static;display:inline-block;margin-left:5px"></i>`:""}</button><button class="${CHSUB==="feed"?"on":""}" onclick="chSub('feed')">📰 Fil</button></div>`;
 /* ---- écran principal Privé ---- */
 function dmRoot(){dmWatch();const me=dmMe();let h=topbar()+chTabs();
  if(DM.err)return h+`<div class="card">${esc(DM.err)}</div>`;

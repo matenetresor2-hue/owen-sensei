@@ -1,7 +1,7 @@
 // ===== OWEN SENSEI — comptes & sauvegarde en ligne (Firebase) =====
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut,deleteUser}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,doc,getDoc,setDoc,deleteDoc,serverTimestamp,Timestamp,onSnapshot,addDoc,updateDoc,collection,query,orderBy,limit,where,getDocs,getCountFromServer,arrayUnion,arrayRemove}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{getFirestore,doc,getDoc,setDoc,deleteDoc,serverTimestamp,Timestamp,onSnapshot,addDoc,updateDoc,collection,query,orderBy,limit,where,getDocs,getCountFromServer,arrayUnion,arrayRemove,increment,startAfter}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyCGYTlvc5I54ScRxwgE3l67PMiYNStKAEY",authDomain:"owen-sensei.firebaseapp.com",projectId:"owen-sensei",storageBucket:"owen-sensei.firebasestorage.app",messagingSenderId:"493078339224",appId:"1:493078339224:web:cbbcf675307aeeedf87aed"});
 const auth=getAuth(app),db=getFirestore(app);auth.languageCode="fr";
 const err=e=>({"auth/invalid-credential":"E-mail ou mot de passe incorrect","auth/wrong-password":"Mot de passe incorrect","auth/user-not-found":"Compte introuvable","auth/email-already-in-use":"Cet e-mail a déjà un compte","auth/weak-password":"Mot de passe trop court (6 caractères minimum)","auth/invalid-email":"E-mail invalide","auth/popup-closed-by-user":"Connexion annulée","auth/network-request-failed":"Pas de connexion internet","auth/too-many-requests":"Trop d'essais, réessaie plus tard","auth/requires-recent-login":"Reconnecte-toi puis réessaie"}[e&&e.code]||"Erreur : "+(e&&e.code||e));
@@ -69,6 +69,17 @@ window.Cloud={ready:true,
  async dmReport(pid,m,name){const u=auth.currentUser;await setDoc(doc(db,"dmreports",u.uid+"_"+m.id),{by:u.uid,pid,mid:m.id,from:m.from,fromName:String(name).slice(0,16),text:String(m.text).slice(0,300),stk:String(m.stk).slice(0,12),at:serverTimestamp()})},
  async dmReports(){const r=await getDocs(query(collection(db,"dmreports"),orderBy("at","desc"),limit(50)));return r.docs.map(d=>({id:d.id,...d.data()}))},
  async dmDismiss(id){await deleteDoc(doc(db,"dmreports",id))},
+ async postCreate(p){const u=auth.currentUser,S=window.S;await addDoc(collection(db,"posts"),{uid:u.uid,pseudo:String(S.name).slice(0,16),mascot:S.eq.mascot,ph:(S.usePhoto&&S.photo)?S.photo:"",text:String(p.text).slice(0,300),photo:String(p.photo||""),vid:String(p.vid||"").slice(0,200),lk:[],cc:0,at:serverTimestamp(),exp:Timestamp.fromMillis(Date.now()+30*864e5)})},
+ async feed(after){const q=after?query(collection(db,"posts"),orderBy("at","desc"),startAfter(after),limit(10)):query(collection(db,"posts"),orderBy("at","desc"),limit(10));const s=await getDocs(q);return{list:s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})),last:s.docs.length?s.docs[s.docs.length-1]:after}},
+ async postGet(id){const s=await getDoc(doc(db,"posts",id));return s.exists()?{id:s.id,...s.data({serverTimestamps:"estimate"})}:null},
+ async postLike(id,on){const u=auth.currentUser.uid;await updateDoc(doc(db,"posts",id),{lk:on?arrayUnion(u):arrayRemove(u)})},
+ async postDelete(id){await deleteDoc(doc(db,"posts",id))},
+ async comments(id){const s=await getDocs(query(collection(db,"posts",id,"comments"),orderBy("at","asc"),limit(100)));return s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})}))},
+ async commentAdd(id,text){const u=auth.currentUser;await addDoc(collection(db,"posts",id,"comments"),{uid:u.uid,pseudo:String(window.S.name).slice(0,16),text:String(text).slice(0,200),at:serverTimestamp()});await updateDoc(doc(db,"posts",id),{cc:increment(1)}).catch(()=>{})},
+ async commentDel(id,cid){await deleteDoc(doc(db,"posts",id,"comments",cid));await updateDoc(doc(db,"posts",id),{cc:increment(-1)}).catch(()=>{})},
+ async postReport(r){const u=auth.currentUser;await setDoc(doc(db,"postreports",u.uid+"_"+r.pid+(r.cid?"_"+r.cid:"")),{by:u.uid,pid:r.pid,cid:r.cid,author:r.author,authorName:String(r.authorName).slice(0,16),text:String(r.text).slice(0,300),hasPhoto:!!r.hasPhoto,hasVid:!!r.hasVid,at:serverTimestamp()})},
+ async postReports(){const r=await getDocs(query(collection(db,"postreports"),orderBy("at","desc"),limit(50)));return r.docs.map(d=>({id:d.id,...d.data()}))},
+ async postDismiss(id){await deleteDoc(doc(db,"postreports",id))},
  async giftSend(to,item,msg){const u=auth.currentUser;const r=await addDoc(collection(db,"gifts"),{from:u.uid,fromPseudo:String(window.S.name).slice(0,16),to:to.uid,toPseudo:String(to.pseudo).slice(0,16),players:[u.uid,to.uid],item:String(item),msg:String(msg).slice(0,100),status:"pending",refunded:false,exp:Date.now()+7*864e5,created:serverTimestamp()});return r.id},
  async gifts(){const u=auth.currentUser;const r=await getDocs(query(collection(db,"gifts"),where("players","array-contains",u.uid),limit(100)));return r.docs.map(d=>({id:d.id,...d.data()}))},
  async giftUpdate(id,data){await updateDoc(doc(db,"gifts",id),data)},
