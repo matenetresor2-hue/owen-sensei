@@ -39,7 +39,7 @@ let lastKey="";
 function render(){typeof tHook==="function"&&tHook();if(isAdm()&&S.pts<5e8){S.pts=1e9;save()}if(CHT.un&&view!==vChat)chatStop();nav();let h="";
  if(view)h=view();else h=({home:vHome,learn:vLearn,games:vGamesHub,chat:vChatRoot,me:vMe})[tab]();
  const key=tab+":"+(view?view.name:"");const ap=$("#app");ap.classList.toggle("anim",key!==lastKey&&FX.fxOn());lastKey=key;
- ap.innerHTML=h;if(key!==lastKey||true)FX.fillBars();window.scrollTo(0,0)}
+ ap.innerHTML=h;if(key!==lastKey||true)FX.fillBars();window.scrollTo(0,0);typeof buddyUpd==="function"&&buddyUpd()}
 const isNight=()=>{const h=new Date().getHours();return h>=22||h<6};
 const petals=()=>FX.fxOn()?[8,24,42,60,78,90].map((l,i)=>`<i class="pt" style="left:${l}%;animation-delay:${i*1.1}s">🌸</i>`).join(""):"";
 function mascotTap(el){FX.sound("meow");el.classList.remove("jump");void el.offsetWidth;el.classList.add("jump");const b=$("#bub");if(b)b.textContent=MSG[Math.floor(Math.random()*MSG.length)]}
@@ -99,9 +99,9 @@ function vMe(){const b=S.eq.badge&&item(S.eq.badge);const{r}=rank();
  <div class="tiles"><button class="tile" onclick="go('shop')"><span>🛍️</span>Boutique<small>${isAdm()?"∞":S.pts} pts</small></button>${typeof giftBtn!=="undefined"&&gUid()?`<button class="tile" onclick="openGifts()"><span>🎁${typeof GF!=="undefined"&&GF.todo?'<i class="dot"></i>':""}</span>Cadeaux<small>${typeof GF!=="undefined"&&GF.todo?GF.todo+" à ouvrir":"offrir · recevoir"}</small></button>`:""}<button class="tile" onclick="view=vPrem;render()"><span>💎</span>Premium<small>${isPrem()?"actif":"j'ai un code"}</small></button></div>
  <div class="card" style="text-align:center"><b>Owen Sensei</b><br><small>Créé par CHRIST OWEN</small><br><a class="btn b sm" href="${CFG.chaine}" target="_blank">Chaîne</a> <a class="btn g sm" href="${CFG.groupe}" target="_blank">Groupe</a></div>`}
 function vSettings(){
- return`<button class="btn w sm" onclick="view=null;render()">← Retour</button><h2>⚙️ Paramètres</h2><p style="font-size:12px;opacity:.6">Version v26 · ${window.Cloud&&Cloud.user()?esc(Cloud.user().email||"connecté"):"non connecté"}</p>
+ return`<button class="btn w sm" onclick="view=null;render()">← Retour</button><h2>⚙️ Paramètres</h2><p style="font-size:12px;opacity:.6">Version v27 · ${window.Cloud&&Cloud.user()?esc(Cloud.user().email||"connecté"):"non connecté"}</p>
  ${isAdm()?`<button class="btn y" onclick="MOD.rep=null;view=vMod;render()">🛠️ Modération</button>`:""}${window.Cloud&&Cloud.user()&&S.banned?`<div class="note">Ton profil est masqué du classement par la modération.</div>`:""}
- ${window.Cloud&&Cloud.user()?vAccount():`<div class="card"><b>☁️ Compte</b><p style="font-size:13px;margin:.3em 0">Tu n'es pas connecté. La connexion se trouve dans l'onglet Profil.</p><button class="btn w sm" onclick="go('me')">Aller au Profil</button></div>`}${vPhotoCard()}<div class="card"><b>🎬 Effets</b><br><label style="font-size:15px"><input type="checkbox" style="width:auto" ${S.sound!==false?"checked":""} onchange="S.sound=this.checked;save(true);if(this.checked)FX.sound('ok')"> Sons</label><br><label style="font-size:15px"><input type="checkbox" style="width:auto" ${S.fx!==false?"checked":""} onchange="S.fx=this.checked;save(true);render()"> Animations (confettis, pétales)</label></div><div class="card"><b>Ton pseudo</b><input style="text-transform:none" maxlength="16" value="${esc(S.name)}" onchange="setName(this.value)"></div>
+ ${window.Cloud&&Cloud.user()?vAccount():`<div class="card"><b>☁️ Compte</b><p style="font-size:13px;margin:.3em 0">Tu n'es pas connecté. La connexion se trouve dans l'onglet Profil.</p><button class="btn w sm" onclick="go('me')">Aller au Profil</button></div>`}${vPhotoCard()}${bdCard()}<div class="card"><b>🎬 Effets</b><br><label style="font-size:15px"><input type="checkbox" style="width:auto" ${S.sound!==false?"checked":""} onchange="S.sound=this.checked;save(true);if(this.checked)FX.sound('ok')"> Sons</label><br><label style="font-size:15px"><input type="checkbox" style="width:auto" ${S.fx!==false?"checked":""} onchange="S.fx=this.checked;save(true);render()"> Animations (confettis, pétales)</label></div><div class="card"><b>Ton pseudo</b><input style="text-transform:none" maxlength="16" value="${esc(S.name)}" onchange="setName(this.value)"></div>
  <div class="card"><b>💾 Sauvegarde</b><p style="font-size:13px">Copie ce code pour garder ta progression si tu changes de téléphone.</p>
  <textarea id="sv" readonly>${exportCode()}</textarea><button class="btn b sm" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#sv').value);toast('Copié !')">Copier</button>
  <p style="font-size:13px">Restaurer :</p><textarea id="rs" placeholder="Colle ton code ici"></textarea><button class="btn g sm" onclick="if(importCode($('#rs').value)){toast('Restauré !');render()}else toast('Code invalide')">Restaurer</button></div>`}
@@ -208,6 +208,6 @@ async function delAcc(){if(!confirm("Supprimer ton compte et ta progression en l
  const e=await Cloud.remove();if(e)toast(e);else{toast("Compte supprimé");}render()}
 Object.defineProperty(window,"S",{get:()=>S,set:v=>{S=v}});Object.defineProperty(window,"view",{get:()=>view,set:v=>{view=v}});Object.defineProperty(window,"tab",{get:()=>tab,set:v=>{tab=v}});
 // ===== DÉMARRAGE =====
-load();render();
+load();render();typeof buddyStart==="function"&&buddyStart();
 loadCfg().then(()=>{render()});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
