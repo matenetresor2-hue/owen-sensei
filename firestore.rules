@@ -197,6 +197,33 @@ service cloud.firestore {
       allow read: if proprio(uid) || admin();
       allow write: if admin();
     }
+    match /market/{mid} {
+      allow read: if connecte();
+      allow create: if connecte() && !banni() && !muet()
+        && request.resource.data.seller == request.auth.uid
+        && request.resource.data.sn is string && request.resource.data.sn.size() <= 16
+        && request.resource.data.st is string && request.resource.data.st.size() >= 1 && request.resource.data.st.size() <= 4
+        && request.resource.data.qty is int && request.resource.data.qty >= 1 && request.resource.data.qty <= 20
+        && request.resource.data.price is int && request.resource.data.price >= 1 && request.resource.data.price <= 1000
+        && request.resource.data.at == request.time
+        && request.resource.data.keys().hasOnly(['seller', 'sn', 'st', 'qty', 'price', 'at']);
+      allow update: if connecte() && !banni() && resource.data.seller != request.auth.uid
+        && resource.data.qty >= 1 && request.resource.data.qty == resource.data.qty - 1
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['qty']);
+      allow delete: if connecte() && (resource.data.seller == request.auth.uid || admin() || resource.data.qty <= 0);
+    }
+    match /msales/{sid} {
+      allow read: if connecte() && (request.auth.uid == resource.data.to || request.auth.uid == resource.data.from);
+      allow create: if connecte() && !banni() && !muet()
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to != request.auth.uid
+        && request.resource.data.bn is string && request.resource.data.bn.size() <= 16
+        && request.resource.data.st is string && request.resource.data.st.size() >= 1 && request.resource.data.st.size() <= 4
+        && request.resource.data.amt is int && request.resource.data.amt >= 1 && request.resource.data.amt <= 1000
+        && request.resource.data.at == request.time
+        && request.resource.data.keys().hasOnly(['from', 'to', 'bn', 'st', 'amt', 'at']);
+      allow delete: if connecte() && request.auth.uid == resource.data.to;
+    }
     match /sgifts/{sid} {
       function sfr(a, b) { return exists(/databases/$(database)/documents/friends/$(a + '_' + b)) && get(/databases/$(database)/documents/friends/$(a + '_' + b)).data.st == 'ok'; }
       allow read: if connecte() && request.auth.uid in resource.data.players;

@@ -16,6 +16,7 @@ function bdItems(){const o=[],s=bdSer();const fdN=Math.max(0,BD.fdTot-(BD.fdBase
  if(typeof RM!=="undefined")a("rm",bdG(RM.todo),"🎉","On t'invite dans un salon de jeu ! 🎉","Invitation à un salon de jeu.",()=>openRooms());
  if(typeof GF!=="undefined")a("gf",bdG(GF.todo),"🎁","Tu as reçu un cadeau ! 🎁","Cadeau à ouvrir : "+GF.todo+".",()=>openGifts());
  if(typeof V3!=="undefined")a("sg",bdG(V3.todo),"🎴","Un ami t'a offert un sticker ! 🎴","Sticker à récupérer : "+V3.todo+".",()=>{view=vAtelier;go("home")});
+ if(typeof MK!=="undefined")a("mk",bdG(MK.todo),"💰","Tu as vendu un sticker ! Encaisse tes points 💰","Vente à encaisser : "+MK.todo+".",()=>{view=vMarket;go("home")});
  a("fd",fdN,"📰","Ton Fil a "+fdN+" nouveau(x) like(s) ou commentaire(s) ! 📰","Activité sur tes publications : "+fdN+".",()=>{BD.fdBase=BD.fdTot;try{localStorage.setItem(BD_NB,JSON.stringify(BD.fdTot))}catch(e){}go("chat");chSub("feed")});
  return o}
 function bdWord(){const w=WORDS[Math.floor(Date.now()/864e5)%WORDS.length];return bdSer()?`Mot du jour : <b>${w[0]}</b> = ${w[1]}.`:`✨ Mot du jour : <b>${w[0]}</b> = ${w[1]} !`}
@@ -39,7 +40,7 @@ function buddyUpd(){const e=bdEl();if(!bdOn()){e.style.display="none";$("#bpan")
  BD.prev={};it.forEach(x=>BD.prev[x.k]=x.n);if(BD.open)bdPanel()}
 async function bdPoll(force){if(!bdOn()||!window.Cloud||!myUid()||document.hidden)return;if(!force&&Date.now()-BD.last<BD_POLL-5000)return;BD.last=Date.now();
  const t=document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName),game=tab==="games"&&!!view;
- if(!t&&!game){const ps=[];[["loadFriends"],["loadSgifts"],["loadGifts"],["loadTtt"],["loadDuels"],["loadRoomInv"]].forEach(([f])=>{try{if(typeof window[f]==="function")ps.push(window[f](true))}catch(e){}});try{await Promise.all(ps.map(p=>p&&p.catch?p.catch(()=>{}):p))}catch(e){}}
+ if(!t&&!game){const ps=[];[["loadFriends"],["loadSgifts"],["mkPoll"],["loadGifts"],["loadTtt"],["loadDuels"],["loadRoomInv"]].forEach(([f])=>{try{if(typeof window[f]==="function")ps.push(window[f](true))}catch(e){}});try{await Promise.all(ps.map(p=>p&&p.catch?p.catch(()=>{}):p))}catch(e){}}
  try{if(Cloud.myPosts){const l=await Cloud.myPosts();BD.fdTot=l.reduce((a,p)=>a+(p.lk||[]).length+(p.cc||0),0);if(BD.fdBase==null){BD.fdBase=BD.fdTot;try{localStorage.setItem(BD_NB,JSON.stringify(BD.fdBase))}catch(e){}}if(BD.fdBase>BD.fdTot){BD.fdBase=BD.fdTot;try{localStorage.setItem(BD_NB,JSON.stringify(BD.fdTot))}catch(e){}}}}catch(e){}
  buddyUpd()}
 function buddyStart(){if(BD.poll)return;BD.poll=setInterval(()=>bdPoll(),BD_POLL);setTimeout(()=>bdPoll(true),4000);addEventListener("resize",()=>{const e=$("#buddy");e&&bdPlace(e)});document.addEventListener("visibilitychange",()=>{if(!document.hidden)bdPoll()})}

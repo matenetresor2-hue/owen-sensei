@@ -39,7 +39,7 @@ function vAtelier(){const a=alb(),v=v3S(),d=v3Dupes();if(!V3.sg)setTimeout(()=>l
  h+=`</div><h3>🎁 Offrir un doublon</h3><div class="card"><small>À un ami · 5 par jour maximum (${v3GLeft()} restant(s))</small>`;
  const du=STK.filter(s=>(a.have[s.id]||0)>1);
  h+=du.length?`<div class="sg" style="margin-top:6px">${du.map(s=>`<div class="stk r-${s.r}" onclick="V3.gs='${s.id}';view=vSgFr;render()"><div class="se">${s.e}</div><small>${s.fr} ×${a.have[s.id]}</small><b style="font-size:11px">🎁 Offrir</b></div>`).join("")}</div>`:`<small> Tu n'as aucun doublon pour le moment.</small>`;
- return h+`</div>`}
+ return h+`</div><button class="btn y" onclick="MK.l=null;view=vMarket;render()">🏪 Marché aux stickers${typeof MK!=="undefined"&&MK.todo?" ("+MK.todo+" 💰)":""}</button>`}
 const v3DupR=r=>{const h=alb().have;let n=0;STK.forEach(s=>{if(s.r===r&&h[s.id]>1)n+=h[s.id]-1});return n};
 function v3Take(n,r){const h=alb().have;const l=STK.filter(s=>(!r||s.r===r)&&h[s.id]>1).sort((x,y)=>"crel".indexOf(x.r)-"crel".indexOf(y.r));
  for(const s of l){while(n>0&&h[s.id]>1){h[s.id]--;n--}}return n===0}
