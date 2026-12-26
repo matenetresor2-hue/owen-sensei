@@ -7,7 +7,7 @@ async function mkLoad(){if(!window.Cloud||!Cloud.user||!Cloud.user())return;try{
  if(typeof view==="function"&&(view===vMarket||view===vAtelier))render()}
 const mkOn=()=>!!(window.Cloud&&Cloud.user&&Cloud.user());
 function vMarket(){const me=myUid();if(!MK.l)setTimeout(mkLoad,0);
- let h=topbar()+`<button class="btn w sm" onclick="view=vAtelier;render()">← Atelier</button><h2>🏪 Marché aux stickers</h2>${MK.msg?`<div class="note">${esc(MK.msg)}</div>`:""}${MK.err?`<div class="card">${esc(MK.err)}</div>`:""}`;
+ let h=topbar()+`<button class="btn w sm" onclick="view=MK.back||vShop;render()">← Boutique</button><h2>🏪 Marché aux stickers</h2>${MK.msg?`<div class="note">${esc(MK.msg)}</div>`:""}${MK.err?`<div class="card">${esc(MK.err)}</div>`:""}`;
  if(!mkOn())return h+`<div class="card">Connecte-toi à ton compte pour utiliser le marché.</div>`;
  h+=`<p style="font-size:13px">Achats restants aujourd'hui : <b>${mkBuyLeft()}</b> · Taxe de vente : 10 %</p>`;
  const sl=MK.s||[];
