@@ -1,0 +1,7 @@
+[
+  {"id": "ex1", "cat": "tel", "nom": "Coque de téléphone (EXEMPLE)", "prix": 3000, "ico": "📱", "desc": "Produit d'exemple : remplace-le par ton vrai produit dans products.json.", "dispo": true},
+  {"id": "ex2", "cat": "tel", "nom": "Écouteurs sans fil (EXEMPLE)", "prix": 8000, "ico": "🎧", "desc": "Produit d'exemple.", "dispo": true},
+  {"id": "ex3", "cat": "mode", "nom": "T-shirt (EXEMPLE)", "prix": 5000, "ico": "👕", "desc": "Produit d'exemple. Indique les tailles dans la description.", "dispo": true},
+  {"id": "ex4", "cat": "beaute", "nom": "Crème hydratante (EXEMPLE)", "prix": 4500, "ico": "🧴", "desc": "Produit d'exemple.", "dispo": true},
+  {"id": "ex5", "cat": "anime", "nom": "Porte-clés (EXEMPLE)", "prix": 2000, "ico": "🔑", "desc": "Produit d'exemple. Pas de personnages protégés sans licence.", "dispo": false}
+]
