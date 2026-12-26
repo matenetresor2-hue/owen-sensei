@@ -1,4 +1,4 @@
-// ===== RÉCOMPENSES DE LA SEMAINE (coffre tiré au hasard) — Owen Sensei =====
+// ===== RÉCOMPENSES DE LA SEMAINE (coffre tiré au hasard) — OTAKU ZONE =====
 let RW=null,RWO=null,RWBusy=false; // RW = récompense disponible ; RWO = résultat du tirage
 const POOL_TOP3=[{p:300,w:30},{p:500,w:20},{i:"x1",w:15},{i:"x3",w:12},{i:"x5",w:12},{i:"x7",w:6},{i:"x8",w:5}];
 const POOL_TOP10=[{p:50,w:30},{p:100,w:30},{p:150,w:20},{i:"x2",w:8},{i:"x4",w:7},{i:"x6",w:5}];

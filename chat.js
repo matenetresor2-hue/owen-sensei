@@ -1,4 +1,4 @@
-// ===== SALON DE CHAT — Owen Sensei =====
+// ===== SALON DE CHAT — OTAKU ZONE =====
 // Pour compléter le filtre : ajoute des mots (en minuscules, sans accents) dans cette liste.
 const BADWORDS=["con","conne","connard","connasse","merde","putain","pute","salope","encule","enculer","nique","niquer","ntm","batard","fdp","pd","tg","bouffon","debile","abruti"];
 const CHAT_COOLDOWN=10000,CHAT_MAX=200;
@@ -9,15 +9,15 @@ function chatCheck(t,max){max=max||CHAT_MAX;t=t.trim();if(!t)return"Écris un me
  const words=normTxt(t).split(/[^a-z]+/).filter(Boolean);const joined=words.join(" ");
  if(BADWORDS.some(b=>b.includes(" ")?joined.includes(b):words.includes(b)))return"Ton message contient un mot interdit";return""}
 const chatOn=()=>window.Cloud&&Cloud.user();
-const chatBtn=()=>chatOn()?`<button class="btn b" onclick="openChat()">💬 Salon Owen Sensei</button>`:"";
+const chatBtn=()=>chatOn()?`<button class="btn b" onclick="openChat()">💬 Salon OTAKU ZONE</button>`:"";
 function openChat(){if(!chatOn())return toast("Connecte-toi (Profil) pour accéder au salon");CHT.msgs=null;CHT.err="";view=vChat;render();
  Cloud.isMuted().then(m=>{CHT.muted=m;if(view===vChat)updInput()});
  setTimeout(()=>{if(view!==vChat)return;chatStop();CHT.un=Cloud.chatListen((l,e)=>{if(!l){CHT.err="Impossible de charger le salon (règles publiées ?)";return drawMsgs()}CHT.err="";CHT.msgs=l;drawMsgs()})},0)}
 function chatStop(){if(CHT.un){try{CHT.un()}catch(e){}CHT.un=null}}
 const hhmm=t=>{try{const d=t&&t.toDate?t.toDate():new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}catch(e){return""}};
 function vChatRoot(){if(chatOn()&&CHSUB==="priv")return dmRoot();if(chatOn()&&CHSUB==="feed")return vFeed();if(chatOn()){setTimeout(()=>{if(tab==="chat"&&!view)openChat()},0);return topbar()+`<div class="card" style="text-align:center">Chargement…</div>`}
- return topbar()+`<h2>💬 Salon Owen Sensei</h2><div class="card" style="text-align:center"><div class="mascot" style="font-size:60px">💬</div><p>Connecte-toi pour rejoindre le salon et discuter avec les autres otakus.</p><button class="btn" onclick="go('me')">Se connecter</button></div>`}
-function vChat(){return topbar()+chTabs()+`<h2>💬 Salon Owen Sensei</h2>
+ return topbar()+`<h2>💬 Salon OTAKU ZONE</h2><div class="card" style="text-align:center"><div class="mascot" style="font-size:60px">💬</div><p>Connecte-toi pour rejoindre le salon et discuter avec les autres otakus.</p><button class="btn" onclick="go('me')">Se connecter</button></div>`}
+function vChat(){return topbar()+chTabs()+`<h2>💬 Salon OTAKU ZONE</h2>
  <div class="note">📌 Sois respectueux. Pas de liens, d'insultes ni de spam. Les messages disparaissent après 7 jours. Les messages abusifs peuvent être signalés 🚩.</div>
  <div id="msgs" class="chatbox"><div style="text-align:center;opacity:.6">Chargement…</div></div><div id="cin"></div>`}
 function updInput(){const el=$("#cin");if(!el)return;

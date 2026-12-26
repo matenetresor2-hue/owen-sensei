@@ -1,4 +1,4 @@
-// ===== CADEAUX, REVENTE, BADGES DE GÉNÉROSITÉ — Owen Sensei =====
+// ===== CADEAUX, REVENTE, BADGES DE GÉNÉROSITÉ — OTAKU ZONE =====
 const HONOR={h1:[1,10],h2:[3,30],h3:[10,80],h4:[25,200],h5:[50,500]}; // [cadeaux acceptés, points à la conversion]
 const RESELL=0.5,GIFT_DAY=3,GIFT_MSG=100,SLOTS=6;
 let GF={list:null,todo:0,err:"",load:false},GS={item:"",to:null,msg:"",res:[],qmsg:"",busy:false};

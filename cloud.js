@@ -1,4 +1,4 @@
-// ===== OWEN SENSEI — comptes & sauvegarde en ligne (Firebase) =====
+// ===== OTAKU ZONE — comptes & sauvegarde en ligne (Firebase) =====
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut,deleteUser}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{getFirestore,doc,getDoc,setDoc,deleteDoc,serverTimestamp,Timestamp,onSnapshot,addDoc,updateDoc,collection,query,orderBy,limit,where,getDocs,getCountFromServer,arrayUnion,arrayRemove,increment,startAfter}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";

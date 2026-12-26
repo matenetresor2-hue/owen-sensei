@@ -1,4 +1,4 @@
-// ===== DÉFIS 1 CONTRE 1 (différés) — Owen Sensei =====
+// ===== DÉFIS 1 CONTRE 1 (différés) — OTAKU ZONE =====
 let CH={list:null,todo:0,err:"",load:false},CHS={res:null,msg:"",busy:false},RES=null;
 const CH_MAX=5,WIN_PTS=30,TIE_PTS=10;
 const myUid=()=>window.Cloud&&Cloud.user()?Cloud.user().uid:null;

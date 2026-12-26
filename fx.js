@@ -1,4 +1,4 @@
-// ===== EFFETS : confettis, pétales, sons, compteur — Owen Sensei =====
+// ===== EFFETS : confettis, pétales, sons, compteur — OTAKU ZONE =====
 const FX=(()=>{
  const reduce=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
  const fxOn=()=>(!window.S||S.fx!==false)&&!reduce();
