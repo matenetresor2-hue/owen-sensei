@@ -70,7 +70,7 @@ function dmInput(){const el=$("#dmin");if(!el)return;
  if(S.banned)return el.innerHTML=`<div class="card" style="text-align:center">Ton profil est masqué par la modération.</div>`;
  if(DM.muted)return el.innerHTML=`<div class="card" style="text-align:center">🔇 Tu as été réduit au silence par la modération.</div>`;
  const rep=DM.reply?`<div class="dmq" style="margin:4px 0">↩️ ${esc(DM.reply.rn)} : ${esc(DM.reply.rt)} <button class="btn sm w" style="margin:0 0 0 6px;padding:2px 8px" onclick="DM.reply=null;dmInput()">✖</button></div>`:"";
- const st=DM.stk?`<div class="stk">${S.owned.filter(i=>{const x=item(i);return x&&x[0]==="mascot"}).map(i=>`<button onclick="dmSend('${i}')">${mascotImg(i)}</button>`).join("")}</div>`:"";
+ const st=DM.stk?`<div class="stk">${S.owned.filter(i=>{const x=item(i);return x&&x[0]==="mascot"}).map(i=>`<button onclick="dmSend('${i}')">${mascotImg(i)}</button>`).join("")}${v3DmPick()}</div>`:"";
  const keep=$("#dmmsg"),v=keep?keep.value:"";
  el.innerHTML=rep+st+dmPhPrev()+`<div style="display:flex;gap:6px"><button class="btn w sm" style="margin:0" onclick="DM.stk=!DM.stk;dmInput()">🎭</button><button class="btn w sm" style="margin:0" onclick="dmPhoto()">📷</button><input id="dmmsg" maxlength="${DM_TXT}" style="text-transform:none;text-align:left;flex:1" placeholder="Ton message…" onkeydown="if(event.key==='Enter')dmSend()"><button class="btn sm" style="margin:0" onclick="dmSend()">Envoyer</button></div><div id="dmerr" style="font-size:13px;color:#d33;min-height:18px"></div>`;
  const i=$("#dmmsg");if(i&&v)i.value=v}

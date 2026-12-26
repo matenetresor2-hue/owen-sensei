@@ -28,7 +28,13 @@ service cloud.firestore {
         && d.streak is int && d.streak >= 0 && d.streak <= 5000
         && d.mascot is string && d.badge is string && d.frame is string && d.bg is string
         && (!('photo' in d) || (d.photo is string && d.photo.size() <= 8000))
-        && (!('badges' in d) || (d.badges is list && d.badges.size() <= 6));
+        && (!('badges' in d) || (d.badges is list && d.badges.size() <= 6))
+        && (!('lv' in d) || (d.lv is int && d.lv >= 0 && d.lv <= 99))
+        && (!('ti' in d) || (d.ti is string && d.ti.size() <= 24))
+        && (!('ac' in d) || (d.ac is int && d.ac >= 0 && d.ac <= 99))
+        && (!('vt' in d) || (d.vt is list && d.vt.size() <= 6))
+        && (!('ah' in d) || d.ah is bool)
+        && (!('jn' in d) || (d.jn is string && d.jn.size() <= 10));
     }
     match /board/{uid} {
       allow read: if connecte();
@@ -190,6 +196,20 @@ service cloud.firestore {
     match /muted/{uid} {
       allow read: if proprio(uid) || admin();
       allow write: if admin();
+    }
+    match /sgifts/{sid} {
+      function sfr(a, b) { return exists(/databases/$(database)/documents/friends/$(a + '_' + b)) && get(/databases/$(database)/documents/friends/$(a + '_' + b)).data.st == 'ok'; }
+      allow read: if connecte() && request.auth.uid in resource.data.players;
+      allow create: if connecte() && !banni() && !muet()
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to != request.auth.uid
+        && request.resource.data.players == [request.auth.uid, request.resource.data.to]
+        && request.resource.data.st is string && request.resource.data.st.size() >= 1 && request.resource.data.st.size() <= 4
+        && request.resource.data.fn is string && request.resource.data.fn.size() <= 16
+        && request.resource.data.at == request.time
+        && request.resource.data.keys().hasOnly(['from', 'to', 'players', 'st', 'fn', 'at'])
+        && (sfr(request.auth.uid, request.resource.data.to) || sfr(request.resource.data.to, request.auth.uid));
+      allow delete: if connecte() && request.auth.uid in resource.data.players;
     }
     match /gifts/{gid} {
       function gdiff(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }

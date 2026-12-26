@@ -40,7 +40,7 @@ function updInput(){const el=$("#cin");if(!el)return;
  if(S.banned)return el.innerHTML=`<div class="card" style="text-align:center">Ton profil est masqué par la modération.</div>`;
  if(CHT.muted)return el.innerHTML=`<div class="card" style="text-align:center">🔇 Tu as été réduit au silence par la modération.</div>`;
  if(el.querySelector("input"))return;
- el.innerHTML=`<div style="display:flex;gap:6px"><input id="cmsg" maxlength="${CHAT_MAX}" style="text-transform:none;text-align:left;flex:1" placeholder="Ton message…" onkeydown="if(event.key==='Enter')sendChat()"><button class="btn sm" style="margin:0" onclick="sendChat()">Envoyer</button></div><div id="cerr" style="font-size:13px;color:#d33;min-height:18px"></div>`}
+ el.innerHTML=`<div id="v3cp"></div><div style="display:flex;gap:6px"><button class="btn w sm" style="margin:0" onclick="v3ChToggle()">🎭</button><input id="cmsg" maxlength="${CHAT_MAX}" style="text-transform:none;text-align:left;flex:1" placeholder="Ton message…" onkeydown="if(event.key==='Enter')sendChat()"><button class="btn sm" style="margin:0" onclick="sendChat()">Envoyer</button></div><div id="cerr" style="font-size:13px;color:#d33;min-height:18px"></div>`}
 function drawMsgs(){const el=$("#msgs");if(!el)return;updInput();
  if(CHT.err)return el.innerHTML=`<div class="card">${esc(CHT.err)}</div>`;
  const now=Date.now(),me=myUid(),adm=isAdm();
