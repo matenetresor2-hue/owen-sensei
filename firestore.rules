@@ -349,10 +349,11 @@ service cloud.firestore {
           && !exists(/databases/$(database)/documents/blocks/$(oth() + '_' + request.auth.uid))
           && !exists(/databases/$(database)/documents/blocks/$(request.auth.uid + '_' + oth()))
           && mn().from == request.auth.uid && mn().text is string && mn().text.size() <= 300 && mn().stk is string && mn().stk.size() <= 12
-          && (mn().text.size() >= 1 || mn().stk.size() >= 1)
+          && (mn().text.size() >= 1 || mn().stk.size() >= 1 || ('ph' in mn() && mn().ph.size() >= 1))
           && mn().rt is string && mn().rt.size() <= 60 && mn().rn is string && mn().rn.size() <= 16
           && mn().at == request.time && mn().exp is timestamp && mn().exp > request.time && mn().exp <= request.time + duration.value(31, 'd')
-          && mn().keys().hasOnly(['from', 'text', 'stk', 'rt', 'rn', 'at', 'exp']);
+          && (!('ph' in mn()) || (mn().ph is string && mn().ph.size() <= 55000))
+          && mn().keys().hasOnly(['from', 'text', 'stk', 'rt', 'rn', 'at', 'exp', 'ph']);
         allow delete: if connecte() && (resource.data.from == request.auth.uid || admin());
         function rxOk() {
           let n = request.resource.data.get('rx', {});
@@ -386,7 +387,8 @@ service cloud.firestore {
         && request.resource.data.fromName is string && request.resource.data.fromName.size() <= 16
         && request.resource.data.pid is string && request.resource.data.mid is string && request.resource.data.from is string && request.resource.data.stk is string
         && request.resource.data.at == request.time
-        && request.resource.data.keys().hasOnly(['by', 'pid', 'mid', 'from', 'fromName', 'text', 'stk', 'at']);
+        && (!('ph' in request.resource.data) || (request.resource.data.ph is string && request.resource.data.ph.size() <= 55000))
+        && request.resource.data.keys().hasOnly(['by', 'pid', 'mid', 'from', 'fromName', 'text', 'stk', 'ph', 'at']);
       allow read, delete: if admin();
     }
     match /posts/{pid} {
@@ -439,6 +441,63 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['d', 'n'])
         && request.resource.data.d == resource.data.d
         && request.resource.data.n == resource.data.n + 1 && request.resource.data.n <= 40;
+    }
+    match /groups/{gid} {
+      function gd() { return request.resource.data; }
+      function gk() { return request.resource.data.diff(resource.data).affectedKeys(); }
+      allow read: if connecte() && (request.auth.uid in resource.data.members || request.auth.uid in resource.data.inv);
+      allow create: if connecte() && !banni() && gd().owner == request.auth.uid && gd().members == [request.auth.uid]
+        && gd().inv is list && gd().inv.size() >= 2 && gd().inv.size() <= 9 && !(request.auth.uid in gd().inv)
+        && gd().name is string && gd().name.size() >= 2 && gd().name.size() <= 24
+        && gd().mn is map && gd().mn.size() <= 10
+        && gd().lm == '' && gd().lt == 0 && gd().lf == '' && gd().r == {}
+        && gd().created == request.time && gd().upd == request.time
+        && gd().keys().hasOnly(['name', 'owner', 'members', 'inv', 'mn', 'lm', 'lt', 'lf', 'r', 'created', 'upd']);
+      allow update: if connecte() && !banni() && (
+        (request.auth.uid in resource.data.inv && gk().hasOnly(['members', 'inv', 'upd'])
+          && request.auth.uid in gd().members && !(request.auth.uid in gd().inv)
+          && gd().members.size() == resource.data.members.size() + 1 && gd().members.hasAll(resource.data.members) && gd().members.size() <= 10
+          && gd().inv.size() == resource.data.inv.size() - 1 && resource.data.inv.hasAll(gd().inv))
+        || (request.auth.uid in resource.data.inv && gk().hasOnly(['inv', 'upd']) && !(request.auth.uid in gd().inv)
+          && gd().inv.size() == resource.data.inv.size() - 1 && resource.data.inv.hasAll(gd().inv))
+        || (request.auth.uid in resource.data.members && gk().hasOnly(['members', 'upd']) && !(request.auth.uid in gd().members)
+          && gd().members.size() == resource.data.members.size() - 1 && resource.data.members.hasAll(gd().members))
+        || (request.auth.uid in resource.data.members && gk().hasOnly(['lm', 'lt', 'lf', 'upd'])
+          && gd().lf == request.auth.uid && gd().lm is string && gd().lm.size() <= 40 && gd().lt is number)
+        || (request.auth.uid in resource.data.members && gk().hasOnly(['r', 'upd'])
+          && gd().r.diff(resource.data.r).affectedKeys().hasOnly([request.auth.uid]))
+        || (request.auth.uid == resource.data.owner && request.auth.uid in resource.data.members && gk().hasOnly(['inv', 'mn', 'upd'])
+          && gd().inv.hasAll(resource.data.inv) && gd().members.size() + gd().inv.size() <= 10 && gd().mn.size() <= 10)
+      );
+      allow delete: if connecte() && (request.auth.uid == resource.data.owner || admin()
+        || (request.auth.uid in resource.data.members && resource.data.members.size() == 1));
+      match /msgs/{mid} {
+        function gm() { return get(/databases/$(database)/documents/groups/$(gid)).data; }
+        function mn() { return request.resource.data; }
+        function rxOk() {
+          let n = request.resource.data.get('rx', {});
+          let o = resource.data.get('rx', {});
+          return n.size() <= 10 && n.diff(o).affectedKeys().hasOnly([request.auth.uid])
+            && (!(request.auth.uid in n) || n[request.auth.uid] in ['💖', '😂', '👍', '😮', '😢']);
+        }
+        allow read: if connecte() && request.auth.uid in gm().members;
+        allow create: if connecte() && !banni() && !muet() && request.auth.uid in gm().members
+          && mn().from == request.auth.uid && mn().fn is string && mn().fn.size() <= 16
+          && mn().text is string && mn().text.size() <= 300 && mn().stk is string && mn().stk.size() <= 12
+          && (mn().text.size() >= 1 || mn().stk.size() >= 1 || ('ph' in mn() && mn().ph.size() >= 1))
+          && (!('ph' in mn()) || (mn().ph is string && mn().ph.size() <= 55000))
+          && mn().rt is string && mn().rt.size() <= 60 && mn().rn is string && mn().rn.size() <= 16
+          && mn().at == request.time && mn().exp is timestamp && mn().exp > request.time && mn().exp <= request.time + duration.value(31, 'd')
+          && mn().keys().hasOnly(['from', 'fn', 'text', 'stk', 'rt', 'rn', 'at', 'exp', 'ph']);
+        allow update: if connecte() && !banni() && !muet() && request.auth.uid in gm().members && (
+          (mn().diff(resource.data).affectedKeys().hasOnly(['text', 'ed'])
+            && resource.data.from == request.auth.uid && mn().ed == true && resource.data.stk == ''
+            && mn().text is string && mn().text.size() >= 1 && mn().text.size() <= 300
+            && request.time < resource.data.at + duration.value(15, 'm'))
+          || (mn().diff(resource.data).affectedKeys().hasOnly(['rx']) && rxOk())
+        );
+        allow delete: if connecte() && (resource.data.from == request.auth.uid || admin() || gm().owner == request.auth.uid);
+      }
     }
     match /{autre=**} { allow read, write: if false; }
   }

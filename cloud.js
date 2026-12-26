@@ -6,6 +6,7 @@ const app=initializeApp({apiKey:"AIzaSyCGYTlvc5I54ScRxwgE3l67PMiYNStKAEY",authDo
 const auth=getAuth(app),db=getFirestore(app);auth.languageCode="fr";
 const err=e=>({"auth/invalid-credential":"E-mail ou mot de passe incorrect","auth/wrong-password":"Mot de passe incorrect","auth/user-not-found":"Compte introuvable","auth/email-already-in-use":"Cet e-mail a déjà un compte","auth/weak-password":"Mot de passe trop court (6 caractères minimum)","auth/invalid-email":"E-mail invalide","auth/popup-closed-by-user":"Connexion annulée","auth/network-request-failed":"Pas de connexion internet","auth/too-many-requests":"Trop d'essais, réessaie plus tard","auth/requires-recent-login":"Reconnecte-toi puis réessaie"}[e&&e.code]||"Erreur : "+(e&&e.code||e));
 const cref=r=>r&&r!=="general"?collection(db,"chatx",r,"m"):collection(db,"chat"),cdoc=(r,id)=>r&&r!=="general"?doc(db,"chatx",r,"m",id):doc(db,"chat",id);
+const mref=p=>p.startsWith("g_")?collection(db,"groups",p,"msgs"):collection(db,"friends",p,"msgs"),mdoc=(p,id)=>p.startsWith("g_")?doc(db,"groups",p,"msgs",id):doc(db,"friends",p,"msgs",id),pdoc=p=>p.startsWith("g_")?doc(db,"groups",p):doc(db,"friends",p);
 let timer=null,status="";
 const setStatus=s=>{status=s;window.render&&window.view===window.vSettings&&window.render()};
 async function push(){const u=auth.currentUser;if(!u)return;
@@ -62,11 +63,18 @@ window.Cloud={ready:true,
  async dmBlocks(){const s=await getDocs(query(collection(db,"blocks"),where("by","==",auth.currentUser.uid),limit(100)));return s.docs.map(d=>d.data())},
  async dmUnblock(uid){await deleteDoc(doc(db,"blocks",auth.currentUser.uid+"_"+uid))},
  async dmIsBanned(uid){return (await getDoc(doc(db,"banpub",uid))).exists()},
- dmMsgs(pid,cb){return onSnapshot(query(collection(db,"friends",pid,"msgs"),orderBy("at","desc"),limit(60)),s=>cb(s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})).reverse()),e=>cb(null,e))},
- async dmSend(pid,m){const u=auth.currentUser;await addDoc(collection(db,"friends",pid,"msgs"),{from:u.uid,text:String(m.text).slice(0,300),stk:String(m.stk).slice(0,12),rt:String(m.rt).slice(0,60),rn:String(m.rn).slice(0,16),at:serverTimestamp(),exp:Timestamp.fromMillis(Date.now()+30*864e5)});
-  await updateDoc(doc(db,"friends",pid),{lm:String(m.prev).slice(0,40),lt:Date.now(),lf:u.uid,upd:serverTimestamp()})},
- async dmRead(pid,isA){await updateDoc(doc(db,"friends",pid),{[isA?"ra":"rb"]:Date.now(),upd:serverTimestamp()})},
- async dmDelMsg(pid,id){await deleteDoc(doc(db,"friends",pid,"msgs",id))},
+ dmMsgs(pid,cb){return onSnapshot(query(mref(pid),orderBy("at","desc"),limit(60)),s=>cb(s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})).reverse()),e=>cb(null,e))},
+ async dmSend(pid,m){const u=auth.currentUser,g=pid.startsWith("g_");const d={from:u.uid,text:String(m.text).slice(0,300),stk:String(m.stk).slice(0,12),rt:String(m.rt).slice(0,60),rn:String(m.rn).slice(0,16),at:serverTimestamp(),exp:Timestamp.fromMillis(Date.now()+30*864e5)};if(g)d.fn=String(window.S.name).slice(0,16);if(m.ph)d.ph=String(m.ph).slice(0,55000);
+  await addDoc(mref(pid),d);await updateDoc(pdoc(pid),{lm:String(m.prev).slice(0,40),lt:Date.now(),lf:u.uid,upd:serverTimestamp()})},
+ async dmRead(pid,isA){if(pid.startsWith("g_"))await updateDoc(doc(db,"groups",pid),{["r."+auth.currentUser.uid]:Date.now(),upd:serverTimestamp()});else await updateDoc(doc(db,"friends",pid),{[isA?"ra":"rb"]:Date.now(),upd:serverTimestamp()})},
+ async grList(){const u=auth.currentUser.uid;const [a,b]=await Promise.all([getDocs(query(collection(db,"groups"),where("members","array-contains",u),limit(40))),getDocs(query(collection(db,"groups"),where("inv","array-contains",u),limit(20)))]);const m={};[...a.docs,...b.docs].forEach(d=>m[d.id]={id:d.id,...d.data({serverTimestamps:"estimate"})});return Object.values(m)},
+ async grCreate(name,inv){const u=auth.currentUser,id="g_"+Math.random().toString(36).slice(2,12),mn={};mn[u.uid]=String(window.S.name).slice(0,16);inv.forEach(p=>mn[p.uid]=String(p.name).slice(0,16));await setDoc(doc(db,"groups",id),{name:String(name).slice(0,24),owner:u.uid,members:[u.uid],inv:inv.map(p=>p.uid),mn,lm:"",lt:0,lf:"",r:{},created:serverTimestamp(),upd:serverTimestamp()});return id},
+ async grAccept(id){const u=auth.currentUser.uid;await updateDoc(doc(db,"groups",id),{members:arrayUnion(u),inv:arrayRemove(u),upd:serverTimestamp()})},
+ async grDecline(id){await updateDoc(doc(db,"groups",id),{inv:arrayRemove(auth.currentUser.uid),upd:serverTimestamp()})},
+ async grLeave(id){await updateDoc(doc(db,"groups",id),{members:arrayRemove(auth.currentUser.uid),upd:serverTimestamp()})},
+ async grInvite(id,l){const d={inv:arrayUnion(...l.map(p=>p.uid)),upd:serverTimestamp()};l.forEach(p=>d["mn."+p.uid]=String(p.name).slice(0,16));await updateDoc(doc(db,"groups",id),d)},
+ async grDelete(id){await deleteDoc(doc(db,"groups",id))},
+ async dmDelMsg(pid,id){await deleteDoc(mdoc(pid,id))},
  async dmReport(pid,m,name){const u=auth.currentUser;await setDoc(doc(db,"dmreports",u.uid+"_"+m.id),{by:u.uid,pid,mid:m.id,from:m.from,fromName:String(name).slice(0,16),text:String(m.text).slice(0,300),stk:String(m.stk).slice(0,12),at:serverTimestamp()})},
  async dmReports(){const r=await getDocs(query(collection(db,"dmreports"),orderBy("at","desc"),limit(50)));return r.docs.map(d=>({id:d.id,...d.data()}))},
  async dmDismiss(id){await deleteDoc(doc(db,"dmreports",id))},
@@ -90,8 +98,8 @@ window.Cloud={ready:true,
  async chatSend(m,room){const u=auth.currentUser;await addDoc(cref(room),{uid:u.uid,pseudo:String(window.S.name).slice(0,16),mascot:window.S.eq.mascot,badge:window.S.eq.badge||"",rank:String(m.rank).slice(0,12),text:String(m.text).slice(0,200),at:serverTimestamp(),expireAt:Timestamp.fromMillis(Date.now()+7*864e5)})},
  async chatEdit(id,t,room){await updateDoc(cdoc(room,id),{text:String(t).slice(0,200),ed:true})},
  async chatReact(id,e,room){await updateDoc(cdoc(room,id),{["rx."+auth.currentUser.uid]:e||deleteField()})},
- async dmEdit(pid,id,t){await updateDoc(doc(db,"friends",pid,"msgs",id),{text:String(t).slice(0,300),ed:true})},
- async dmReact(pid,id,e){await updateDoc(doc(db,"friends",pid,"msgs",id),{["rx."+auth.currentUser.uid]:e||deleteField()})},
+ async dmEdit(pid,id,t){await updateDoc(mdoc(pid,id),{text:String(t).slice(0,300),ed:true})},
+ async dmReact(pid,id,e){await updateDoc(mdoc(pid,id),{["rx."+auth.currentUser.uid]:e||deleteField()})},
  async chatDelete(id,room){await deleteDoc(cdoc(room,id))},
  async chatMeta(room){const s=await getDoc(doc(db,"chatmeta",room));return s.exists()?s.data():{}},
  async chatMetaSet(room,o){await setDoc(doc(db,"chatmeta",room),o,{merge:true})},
