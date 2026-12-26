@@ -160,3 +160,15 @@ nav button span{position:relative;display:inline-block}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}.cd{text-align:center;border-radius:10px;padding:6px 0;background:#fff4fa;font-size:12px}.cd b{display:block;font-size:18px}.cd.done{background:#e6f7ea}.cd.cur{background:#ffe9a8;box-shadow:0 0 0 2px #ffb703}
 .ms{display:flex;gap:10px;align-items:center;margin:10px 0;font-size:14px}.ms>span{font-size:26px}
 .whw{position:relative;width:240px;margin:10px auto}.wh{width:240px;height:240px;transform:rotate(0)}.whp{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:26px;color:#e8365d;z-index:2;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+/* === lot 2 === */
+.hat{position:absolute;top:-18px;left:50%;transform:translateX(-50%) rotate(-8deg);font-style:normal;font-size:36px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.lv2 .mi{filter:drop-shadow(0 0 8px #ffd54a)}.lv3 .mi{filter:drop-shadow(0 0 10px #ff9ad5)}.lv4 .mi{animation:breathe 3.2s ease-in-out infinite,aura 3s linear infinite}
+@keyframes aura{0%{filter:drop-shadow(0 0 10px #ff6fa5)}33%{filter:drop-shadow(0 0 12px #ffd54a)}66%{filter:drop-shadow(0 0 12px #4cc9f0)}100%{filter:drop-shadow(0 0 10px #ff6fa5)}}
+.row2{display:flex;gap:8px;margin:8px 0}.row2 .btn{margin:0}.chips2{display:flex;gap:6px;margin:10px 0;overflow-x:auto}
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 12px}.stk,.stc{background:#fff;border-radius:14px;padding:8px 4px;text-align:center;border:2px solid #f0d6e4;position:relative}.stk b,.stc b{display:block;font-size:13px}.stk small,.stc small{display:block;font-size:11px;opacity:.7}
+.se{font-size:38px;line-height:1.2}.stk.lock{opacity:.55;background:#f3eef3}.stk.lock .se{filter:grayscale(1)}
+.r-c{border-color:#d9d2dd}.r-r{border-color:#5aa9ff}.r-e{border-color:#b05cff;box-shadow:0 0 8px #b05cff55}.r-l{border-color:#ffb703;box-shadow:0 0 12px #ffb70388;background:linear-gradient(#fff,#fff6d6)}
+.cnt{position:absolute;top:2px;right:6px;font-style:normal;font-size:11px;font-weight:800;color:#e8365d}
+.pk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.stc{animation:flip .7s both;padding:12px 4px}.stc .tag{font-size:10px}.new{display:block;color:#e8365d;font-style:normal;font-weight:800;font-size:11px}
+@keyframes flip{0%{transform:rotateY(90deg) scale(.6);opacity:0}100%{transform:none;opacity:1}}
+.evb{background:linear-gradient(135deg,#fff3d6,#ffe0ef);border-color:#ffb703}

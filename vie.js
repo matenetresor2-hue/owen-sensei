@@ -19,16 +19,16 @@ function vieReact(){vieJump(document.querySelector(".mascot"));const b=document.
 /* --- série --- */
 function skReset(){S.skm=S.skm||[];if(S.skm.length&&S.streak<Math.max(...S.skm))S.skm=[]}
 const skAvail=()=>{skReset();return SK_M.filter(([n])=>S.streak>=n&&!S.skm.includes(n))};
-function skClaim(n){skReset();const m=SK_M.find(x=>x[0]===n);if(!m||S.streak<n||S.skm.includes(n))return;S.skm.push(n);const g=add(m[1]);save();FX.sound("coin");FX.burst("big");toast("🔥 Palier "+n+" jours : +"+g+" pts");render()}
+function skClaim(n){skReset();const m=SK_M.find(x=>x[0]===n);if(!m||S.streak<n||S.skm.includes(n))return;S.skm.push(n);const g=add(m[1]);packGive(1);save();FX.sound("coin");FX.burst("big");toast("🔥 Palier "+n+" jours : +"+g+" pts");render()}
 /* --- calendrier --- */
 function calState(){const c=S.cal=S.cal||{d:"",i:0};const y=new Date(Date.now()-864e5).toISOString().slice(0,10);if(c.d&&c.d!==today()&&c.d!==y)c.i=0;return c}
 const calDone=()=>calState().d===today();
-function calClaim(){const c=calState();if(c.d===today())return;streakTick();const g=add(CAL_R[c.i%7]);c.d=today();c.i=(c.i+1)%7;save();FX.sound("coin");FX.burst("big");vieReact();toast("🎁 Cadeau du jour : +"+g+" pts");render()}
+function calClaim(){const c=calState();if(c.d===today())return;streakTick();const g=add(CAL_R[c.i%7]);if(c.i%7===6)packGive(1);c.d=today();c.i=(c.i+1)%7;save();FX.sound("coin");FX.burst("big");vieReact();toast("🎁 Cadeau du jour : +"+g+" pts");render()}
 /* --- missions --- */
 function msEnsure(){const live=!!(window.Cloud&&myUid());if(S.ms&&S.ms.d===today())return S.ms;const pool=MS_POOL.filter(m=>live||!["feed","like"].includes(m[0])),ids=[];while(ids.length<3&&pool.length){const k=Math.floor(Math.random()*pool.length);ids.push(pool.splice(k,1)[0][0])}S.ms={d:today(),ids,p:{},c:{},b:0};save();return S.ms}
 function msn(type,n){if(!S||!S.name)return;const m=msEnsure();if(!m.ids.includes(type))return;const def=MS_POOL.find(x=>x[0]===type),need=def[3],was=m.p[type]||0;if(was>=need)return;m.p[type]=Math.min(need,was+(n||1));save();if(m.p[type]>=need){toast("✅ Mission accomplie : "+def[2]);vieReact()}}
 const msDone=id=>{const m=msEnsure(),d=MS_POOL.find(x=>x[0]===id);return(m.p[id]||0)>=d[3]};
-function msClaim(id){const m=msEnsure();if(!msDone(id)||m.c[id])return;m.c[id]=1;let g=add(MS_R);if(m.ids.every(i=>m.c[i])&&!m.b){m.b=1;g+=add(MS_B);toast("🏆 Toutes les missions ! Bonus +"+MS_B)}save();FX.sound("coin");toast("+"+g+" pts");render()}
+function msClaim(id){const m=msEnsure();if(!msDone(id)||m.c[id])return;m.c[id]=1;let g=add(MS_R);if(m.ids.every(i=>m.c[i])&&!m.b){m.b=1;g+=add(MS_B);packGive(1);toast("🏆 Toutes les missions ! Bonus +"+MS_B+" et 1 pack 🎴")}save();FX.sound("coin");toast("+"+g+" pts");render()}
 /* --- roue --- */
 const whDone=()=>S.wh===today();
 function whPick(){const t=WHEEL.reduce((a,w)=>a+w[1],0);let r=Math.random()*t;for(let i=0;i<WHEEL.length;i++){r-=WHEEL[i][1];if(r<0)return i}return 0}
@@ -42,6 +42,7 @@ function wheelSVG(){let s="";WHEEL.forEach((w,i)=>{const a0=(i*45-90)*Math.PI/18
 function vieTodo(){try{return !calDone()||!whDone()||skAvail().length>0||(msEnsure().ids.some(i=>msDone(i)&&!S.ms.c[i]))}catch(e){return false}}
 function vDaily(){const c=calState(),m=msEnsure();skReset();
  return topbar()+`<button class="btn w sm" onclick="back()">← Retour</button><h2>🎁 Récompenses du jour</h2>
+ <button class="btn" onclick="view=vAlbum;render()">📖 Album de collection · ${typeof albCount==="function"?albCount():0}/40${typeof alb==="function"&&alb().packs?" · "+alb().packs+" pack(s) 🎴":""}</button>
  <div class="card"><b>🔥 Série : ${S.streak} jour(s)</b><div class="skr">${SK_M.map(([n,p])=>{const ok=S.streak>=n,got=S.skm.includes(n);return`<button class="sk ${got?"got":ok?"rdy":""}" ${ok&&!got?`onclick="skClaim(${n})"`:"disabled"}><b>${n} j</b><small>${got?"✅":ok?"+"+p+" 🎁":"+"+p}</small></button>`}).join("")}</div><small>Reviens chaque jour sans en rater un pour garder ta flamme.</small></div>
  <div class="card"><b>📅 Calendrier de connexion</b><div class="cal">${CAL_R.map((p,i)=>{const done=i<c.i||(calDone()&&i===(c.i+6)%7);const cur=!calDone()&&i===c.i;return`<div class="cd ${done?"done":""} ${cur?"cur":""}"><small>J${i+1}</small><b>${done?"✅":i===6?"🎁":"⭐"}</b><small>${p}</small></div>`}).join("")}</div>
  <button class="btn ${calDone()?"w":""}" ${calDone()?"disabled":""} onclick="calClaim()">${calDone()?"Cadeau récupéré ✅ — reviens demain":"🎁 Récupérer mon cadeau"}</button></div>
@@ -54,4 +55,4 @@ function vieInit(){if(window.__vie)return;window.__vie=1;
  wrap("go",t=>{if(t==="shop")msn("shop")});wrap("vShop",()=>msn("shop"));wrap("vFeed",()=>msn("feed"));wrap("vEnd",()=>{if(typeof Q!=="undefined"&&Q&&!Q.mm){Q.mm=1;msn("quiz")}});
  const fs=FX.sound;try{FX.sound=function(n){fs.apply(FX,arguments);if(n==="win")setTimeout(vieReact,50)}}catch(e){}
  window.mascotTap=function(el){FX.sound("meow");vieJump(el);const b=$("#bub");if(b)b.textContent=vieMsg()};
- setInterval(()=>{const el=document.querySelector(".hero .mascot");if(el&&!document.hidden&&Math.random()<.35){el.classList.add("look");setTimeout(()=>el.classList.remove("look"),1800)}},7000)}
+ typeof vie2Init==="function"&&vie2Init();setInterval(()=>{const el=document.querySelector(".hero .mascot");if(el&&!document.hidden&&Math.random()<.35){el.classList.add("look");setTimeout(()=>el.classList.remove("look"),1800)}},7000)}
