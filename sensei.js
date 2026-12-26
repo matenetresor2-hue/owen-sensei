@@ -25,7 +25,7 @@ async function aiSend(){const e=$("#aii");if(!e||AI.busy)return;const t=e.value.
   const r=await fetch(aiUrl(),{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({msgs:AI.msgs.slice(-8),persona:vieSer()?"serious":"kawaii",mascot:it?it[2]:"Sensei",name:S.name})});
   const j=await r.json().catch(()=>({}));if(typeof j.left==="number")AI.left=j.left;
   if(r.ok&&j.text){AI.msgs.push({r:"m",t:j.text});FX.sound("tap")}
-  else AI.err=j.err==="quota"?"Tu as atteint la limite de messages d'aujourd'hui. Reviens demain !":j.err==="blocked"?"Je ne peux pas répondre à ça. Essaie une autre question sur le japonais.":j.err==="auth"?"Reconnecte-toi puis réessaie.":"Le Sensei est indisponible pour le moment. Réessaie dans un instant.";
+  else AI.err=j.err==="quota"?"Tu as atteint la limite de messages d'aujourd'hui. Reviens demain !":j.err==="blocked"?"Je ne peux pas répondre à ça. Essaie une autre question sur le japonais.":j.err==="auth"?"Reconnecte-toi puis réessaie.":"Le Sensei est indisponible pour le moment. (code : "+(j.err||("http "+r.status))+(j.status?" "+j.status:"")+")";
   if(!(r.ok&&j.text))AI.msgs.pop()}
  catch(x){AI.err="Connexion impossible. Vérifie ton réseau.";AI.msgs.pop()}
  AI.busy=false;aiSave();if(typeof tab!=="undefined"&&tab==="chat"&&CHSUB==="ai"&&!view)render()}
