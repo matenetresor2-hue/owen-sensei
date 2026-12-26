@@ -172,3 +172,8 @@ nav button span{position:relative;display:inline-block}
 .pk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.stc{animation:flip .7s both;padding:12px 4px}.stc .tag{font-size:10px}.new{display:block;color:#e8365d;font-style:normal;font-weight:800;font-size:11px}
 @keyframes flip{0%{transform:rotateY(90deg) scale(.6);opacity:0}100%{transform:none;opacity:1}}
 .evb{background:linear-gradient(135deg,#fff3d6,#ffe0ef);border-color:#ffb703}
+/* === sensei ia === */
+.ai .aim{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px 8px}.aiu{align-self:flex-end;background:#ff6fa5;color:#fff;border-radius:16px 16px 4px 16px;padding:8px 12px;max-width:85%;word-break:break-word}
+.aib{display:flex;gap:8px;align-items:flex-start;max-width:92%}.aib>div{background:#fff0f6;border-radius:16px 16px 16px 4px;padding:8px 12px;word-break:break-word}.aiav{width:34px;height:34px;flex:none;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.2);padding:2px;box-sizing:border-box}.aiav img,.aiav span{width:100%;height:100%;object-fit:contain}
+.dots i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff6fa5;margin:0 2px;animation:dt 1s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}@keyframes dt{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.ai .chips2{flex-wrap:wrap;overflow:visible}.ai .chips2 .btn{white-space:normal;text-align:left;font-size:13px}
