@@ -141,13 +141,50 @@ service cloud.firestore {
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rx']) && rxOk())
       );
     }
+    match /chatx/{room}/m/{mid} {
+      allow read: if connecte() && room in ['anime', 'japonais', 'jeux', 'entraide'];
+      allow create: if connecte() && !banni() && !muet() && room in ['anime', 'japonais', 'jeux', 'entraide']
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.pseudo is string && request.resource.data.pseudo.size() >= 2 && request.resource.data.pseudo.size() <= 16
+        && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 200
+        && request.resource.data.mascot is string && request.resource.data.badge is string
+        && request.resource.data.rank is string && request.resource.data.rank.size() <= 12
+        && request.resource.data.at == request.time
+        && request.resource.data.expireAt is timestamp
+        && request.resource.data.expireAt > request.time
+        && request.resource.data.expireAt <= request.time + duration.value(8, 'd')
+        && request.resource.data.keys().hasOnly(['uid', 'pseudo', 'mascot', 'badge', 'rank', 'text', 'at', 'expireAt']);
+      allow delete: if admin() || (connecte() && resource.data.uid == request.auth.uid);
+      function rxOk() {
+        let n = request.resource.data.get('rx', {});
+        let o = resource.data.get('rx', {});
+        return n.size() <= 80 && n.diff(o).affectedKeys().hasOnly([request.auth.uid])
+          && (!(request.auth.uid in n) || n[request.auth.uid] in ['💖', '😂', '👍', '😮', '😢']);
+      }
+      allow update: if connecte() && !banni() && !muet() && room in ['anime', 'japonais', 'jeux', 'entraide'] && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'ed'])
+          && resource.data.uid == request.auth.uid && request.resource.data.ed == true
+          && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 200
+          && request.time < resource.data.at + duration.value(15, 'm'))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rx']) && rxOk())
+      );
+    }
+    match /chatmeta/{room} {
+      allow read: if connecte();
+      allow write: if admin() && room in ['general', 'anime', 'japonais', 'jeux', 'entraide']
+        && request.resource.data.keys().hasOnly(['pin', 'pby', 'slow'])
+        && (!('pin' in request.resource.data) || (request.resource.data.pin is string && request.resource.data.pin.size() <= 200))
+        && (!('pby' in request.resource.data) || (request.resource.data.pby is string && request.resource.data.pby.size() <= 16))
+        && (!('slow' in request.resource.data) || (request.resource.data.slow is number && request.resource.data.slow >= 0 && request.resource.data.slow <= 300));
+    }
     match /chatreports/{rid} {
       allow create: if connecte() && !banni()
         && rid == request.auth.uid + '_' + request.resource.data.cid
         && request.resource.data.by == request.auth.uid
         && request.resource.data.text is string && request.resource.data.text.size() <= 200
         && request.resource.data.pseudo is string && request.resource.data.pseudo.size() <= 16
-        && request.resource.data.keys().hasOnly(['cid', 'author', 'pseudo', 'text', 'by', 'at']);
+        && (!('room' in request.resource.data) || (request.resource.data.room is string && request.resource.data.room.size() <= 10))
+        && request.resource.data.keys().hasOnly(['room', 'cid', 'author', 'pseudo', 'text', 'by', 'at']);
       allow read, delete: if admin();
     }
     match /muted/{uid} {
