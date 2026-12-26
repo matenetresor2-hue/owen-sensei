@@ -3,7 +3,7 @@ const BD_POLL=150000,BD_NB="owensensei_v1_nb",BD_POS="owensensei_v1_bp";
 let BD={prev:{},fdTot:0,fdBase:null,last:0,open:false,tm:0,pos:null,drag:null,poll:0};
 try{BD.fdBase=JSON.parse(localStorage.getItem(BD_NB))}catch(e){}
 try{BD.pos=JSON.parse(localStorage.getItem(BD_POS))}catch(e){}
-BD.pos=BD.pos&&typeof BD.pos.y==="number"?BD.pos:{r:true,y:.62};
+BD.pos=BD.pos&&typeof BD.pos.y==="number"?BD.pos:{r:true,y:.74};
 const bdOn=()=>S.buddy!==false;
 const bdSer=()=>{try{return isSer(S.eq.mascot)}catch(e){return false}};
 const bdG=n=>typeof n==="number"&&n>0?n:0;
