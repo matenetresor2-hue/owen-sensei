@@ -52,7 +52,7 @@ async function dmLoadBlocks(){try{DM.blocks=await Cloud.dmBlocks()}catch(e){toas
 async function dmUnblock(uid){try{await Cloud.dmUnblock(uid);DM.blocks=await Cloud.dmBlocks();render()}catch(e){toast("Erreur")}}
 /* ---- conversation ---- */
 const dmCur=()=>(DM.fr||[]).find(f=>f.id===DM.pid);
-function dmOpen(id){DM.pid=id;DM.msgs=null;DM.reply=null;DM.stk=false;DM.sel=null;view=vDMConv;dmWatch();render();dmStopConv();
+function dmOpen(id){DM.pid=id;DM.msgs=null;DM.rp=null;{const f0=(DM.fr||[]).find(x=>x.id===id);DM.nf=f0?dmMyRead(f0):0}DM.reply=null;DM.stk=false;DM.sel=null;view=vDMConv;dmWatch();render();dmStopConv();
  Cloud.isMuted().then(m=>{DM.muted=m;if(view===vDMConv)dmDraw()});
  DM.mun=Cloud.dmMsgs(id,(l,e)=>{if(!l){DM.err2="Impossible de charger (règles publiées ?)";dmDraw();return}DM.err2="";DM.msgs=l;dmDraw();dmMarkRead()})}
 function dmMarkRead(){const f=dmCur();if(!f||!f.lf||f.lf===dmMe()||dmMyRead(f)>=f.lt)return;Cloud.dmRead(f.id,f.a===dmMe()).catch(()=>{})}
@@ -64,11 +64,8 @@ function dmDraw(){const el=$("#dmbox");if(!el)return;const f=dmCur();if(!f)retur
  if(DM.err2)return el.innerHTML=`<div class="card">${esc(DM.err2)}</div>`;
  const l=(DM.msgs||[]).filter(m=>!m.exp||ms(m.exp)>now),tr=dmTheirRead(f);
  const atBottom=el.scrollHeight-el.scrollTop-el.clientHeight<80;
- el.innerHTML=l.length?l.map(m=>{const mine=m.from===me,t=ms(m.at),sel=DM.sel===m.id;
-  const body=m.stk?`<div style="font-size:54px;line-height:1">${mascotImg(m.stk)}</div>`:esc(m.text);
-  return`<div class="dmm ${mine?"mine":""}" onclick="dmSel('${m.id}')"><div class="dmb">${m.rt?`<div class="dmq"><b>${esc(m.rn||"")}</b> ${esc(m.rt)}</div>`:""}${body}<small class="dmt">${hhmm(m.at)}${mine?(tr>=t?" ✓✓":" ✓"):""}</small></div>
-  ${sel?`<div class="dmact"><button onclick="event.stopPropagation();dmReplyTo('${m.id}')">↩️ Répondre</button>${!mine?`<button onclick="event.stopPropagation();dmReport('${m.id}')">🚩 Signaler</button>`:`<button onclick="event.stopPropagation();dmDel('${m.id}')">🗑 Supprimer</button>`}</div>`:""}</div>`}).join(""):`<div style="text-align:center;opacity:.6;padding:20px">Aucun message. Dis bonjour ! 👋</div>`;
- if(atBottom||!el.dataset.init){el.scrollTop=el.scrollHeight;el.dataset.init=1}dmInput()}
+ el.innerHTML=l.length?dmRows(l,f):`<div style="text-align:center;opacity:.6;padding:20px">Aucun message. Dis bonjour ! 👋</div>`;
+ if(atBottom||!el.dataset.init){el.scrollTop=el.scrollHeight;el.dataset.init=1}el.onscroll=()=>chScroll(el);chScroll(el);dmInput()}
 function dmInput(){const el=$("#dmin");if(!el)return;
  if(S.banned)return el.innerHTML=`<div class="card" style="text-align:center">Ton profil est masqué par la modération.</div>`;
  if(DM.muted)return el.innerHTML=`<div class="card" style="text-align:center">🔇 Tu as été réduit au silence par la modération.</div>`;

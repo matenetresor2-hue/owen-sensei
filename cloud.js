@@ -1,7 +1,7 @@
 // ===== OTAKU ZONE — comptes & sauvegarde en ligne (Firebase) =====
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut,deleteUser}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import{getFirestore,doc,getDoc,setDoc,deleteDoc,serverTimestamp,Timestamp,onSnapshot,addDoc,updateDoc,collection,query,orderBy,limit,where,getDocs,getCountFromServer,arrayUnion,arrayRemove,increment,startAfter}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import{getFirestore,doc,getDoc,setDoc,deleteDoc,serverTimestamp,Timestamp,onSnapshot,addDoc,updateDoc,collection,query,orderBy,limit,where,getDocs,getCountFromServer,arrayUnion,arrayRemove,increment,startAfter,deleteField}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyCGYTlvc5I54ScRxwgE3l67PMiYNStKAEY",authDomain:"owen-sensei.firebaseapp.com",projectId:"owen-sensei",storageBucket:"owen-sensei.firebasestorage.app",messagingSenderId:"493078339224",appId:"1:493078339224:web:cbbcf675307aeeedf87aed"});
 const auth=getAuth(app),db=getFirestore(app);auth.languageCode="fr";
 const err=e=>({"auth/invalid-credential":"E-mail ou mot de passe incorrect","auth/wrong-password":"Mot de passe incorrect","auth/user-not-found":"Compte introuvable","auth/email-already-in-use":"Cet e-mail a déjà un compte","auth/weak-password":"Mot de passe trop court (6 caractères minimum)","auth/invalid-email":"E-mail invalide","auth/popup-closed-by-user":"Connexion annulée","auth/network-request-failed":"Pas de connexion internet","auth/too-many-requests":"Trop d'essais, réessaie plus tard","auth/requires-recent-login":"Reconnecte-toi puis réessaie"}[e&&e.code]||"Erreur : "+(e&&e.code||e));
@@ -87,6 +87,10 @@ window.Cloud={ready:true,
  async giftUpdate(id,data){await updateDoc(doc(db,"gifts",id),data)},
  chatListen(cb){return onSnapshot(query(collection(db,"chat"),orderBy("at","desc"),limit(50)),s=>cb(s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})).reverse()),e=>cb(null,e))},
  async chatSend(m){const u=auth.currentUser;await addDoc(collection(db,"chat"),{uid:u.uid,pseudo:String(window.S.name).slice(0,16),mascot:window.S.eq.mascot,badge:window.S.eq.badge||"",rank:String(m.rank).slice(0,12),text:String(m.text).slice(0,200),at:serverTimestamp(),expireAt:Timestamp.fromMillis(Date.now()+7*864e5)})},
+ async chatEdit(id,t){await updateDoc(doc(db,"chat",id),{text:String(t).slice(0,200),ed:true})},
+ async chatReact(id,e){await updateDoc(doc(db,"chat",id),{["rx."+auth.currentUser.uid]:e||deleteField()})},
+ async dmEdit(pid,id,t){await updateDoc(doc(db,"friends",pid,"msgs",id),{text:String(t).slice(0,300),ed:true})},
+ async dmReact(pid,id,e){await updateDoc(doc(db,"friends",pid,"msgs",id),{["rx."+auth.currentUser.uid]:e||deleteField()})},
  async chatDelete(id){await deleteDoc(doc(db,"chat",id))},
  async chatReport(m){const u=auth.currentUser;try{await setDoc(doc(db,"chatreports",u.uid+"_"+m.id),{cid:m.id,author:m.uid,pseudo:String(m.pseudo).slice(0,16),text:String(m.text).slice(0,200),by:u.uid,at:serverTimestamp()});return""}catch(e){return e&&e.code==="permission-denied"?"Déjà signalé (merci !)":err(e)}},
  async chatReports(){const r=await getDocs(query(collection(db,"chatreports"),orderBy("at","desc"),limit(50)));return r.docs.map(d=>({id:d.id,...d.data()}))},

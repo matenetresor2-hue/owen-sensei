@@ -127,6 +127,19 @@ service cloud.firestore {
         && request.resource.data.expireAt <= request.time + duration.value(8, 'd')
         && request.resource.data.keys().hasOnly(['uid', 'pseudo', 'mascot', 'badge', 'rank', 'text', 'at', 'expireAt']);
       allow delete: if admin() || (connecte() && resource.data.uid == request.auth.uid);
+      function rxOk() {
+        let n = request.resource.data.get('rx', {});
+        let o = resource.data.get('rx', {});
+        return n.size() <= 80 && n.diff(o).affectedKeys().hasOnly([request.auth.uid])
+          && (!(request.auth.uid in n) || n[request.auth.uid] in ['💖', '😂', '👍', '😮', '😢']);
+      }
+      allow update: if connecte() && !banni() && !muet() && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'ed'])
+          && resource.data.uid == request.auth.uid && request.resource.data.ed == true
+          && request.resource.data.text is string && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 200
+          && request.time < resource.data.at + duration.value(15, 'm'))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rx']) && rxOk())
+      );
     }
     match /chatreports/{rid} {
       allow create: if connecte() && !banni()
@@ -304,6 +317,19 @@ service cloud.firestore {
           && mn().at == request.time && mn().exp is timestamp && mn().exp > request.time && mn().exp <= request.time + duration.value(31, 'd')
           && mn().keys().hasOnly(['from', 'text', 'stk', 'rt', 'rn', 'at', 'exp']);
         allow delete: if connecte() && (resource.data.from == request.auth.uid || admin());
+        function rxOk() {
+          let n = request.resource.data.get('rx', {});
+          let o = resource.data.get('rx', {});
+          return n.size() <= 2 && n.diff(o).affectedKeys().hasOnly([request.auth.uid])
+            && (!(request.auth.uid in n) || n[request.auth.uid] in ['💖', '😂', '👍', '😮', '😢']);
+        }
+        allow update: if connecte() && !banni() && !muet() && request.auth.uid in pr().players && pr().st == 'ok' && (
+          (mn().diff(resource.data).affectedKeys().hasOnly(['text', 'ed'])
+            && resource.data.from == request.auth.uid && mn().ed == true && resource.data.stk == ''
+            && mn().text is string && mn().text.size() >= 1 && mn().text.size() <= 300
+            && request.time < resource.data.at + duration.value(15, 'm'))
+          || (mn().diff(resource.data).affectedKeys().hasOnly(['rx']) && rxOk())
+        );
       }
     }
     match /blocks/{bid} {
