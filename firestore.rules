@@ -297,7 +297,7 @@ service cloud.firestore {
       allow list: if connecte() && request.auth.uid in resource.data.inv;
       allow create: if connecte() && !banni() && code.size() == 4 && rn().code == code && rn().host == request.auth.uid
         && rn().players == [request.auth.uid] && rn().names.keys().hasOnly([request.auth.uid]) && rn().names[request.auth.uid] is string && rn().names[request.auth.uid].size() <= 16
-        && rn().game in ['pref', 'never', 'vod'] && rn().cat in ['all', 'cl', 'ot'] && rn().st == 'lobby' && rn().rd == 0
+        && rn().game in ['pref', 'never', 'vod', 'who', 'cd'] && rn().cat in ['all', 'cl', 'ot'] && rn().st == 'lobby' && rn().rd == 0
         && rn().card == '' && rn().tt == '' && rn().turn == '' && rn().ch == '' && rn().ph == '' && rn().win == ''
         && rn().votes == {} && rn().react == {} && rn().lives == {} && rn().inv == []
         && rn().upd == request.time && rn().created == request.time && rkeys();
@@ -332,7 +332,7 @@ service cloud.firestore {
       allow read: if connecte() && request.auth.uid in resource.data.players;
       allow create: if connecte() && !banni()
         && dn().x == request.auth.uid && dn().o is string && dn().o != request.auth.uid && dn().players == [request.auth.uid, dn().o]
-        && dn().g in ['c4', 'rps', 'num'] && dn().xn is string && dn().xn.size() <= 16 && dn().on is string && dn().on.size() <= 16
+        && dn().g in ['c4', 'rps', 'num', 'bn', 'cd'] && dn().xn is string && dn().xn.size() <= 16 && dn().on is string && dn().on.size() <= 16
         && dn().b == (dn().g == 'c4' ? '..........................................' : '')
         && dn().t == 'X' && dn().st == 'wait' && dn().res == '' && dn().ff == false && dn().rd == 0
         && dn().px == '' && dn().po == '' && dn().sx == 0 && dn().so == 0 && dn().lp == '' && dn().kx == 0 && dn().ko == 0
@@ -357,6 +357,21 @@ service cloud.firestore {
         || (resource.data.st == 'play' && resource.data.g == 'num' && dn().diff(resource.data).affectedKeys().hasOnly(['kx', 'ko', 'upd'])
           && dn().st == 'play' && dn().res == '' && dn().ff == false && dn().b == resource.data.b && dn().t == resource.data.t && dn().rd == resource.data.rd
           && ((mx() && resource.data.kx == 0 && dn().kx >= 1 && dn().kx <= 100 && dn().ko == resource.data.ko) || (!mx() && resource.data.ko == 0 && dn().ko >= 1 && dn().ko <= 100 && dn().kx == resource.data.kx)))
+        || (resource.data.st == 'play' && resource.data.g == 'bn' && dn().diff(resource.data).affectedKeys().hasOnly(['px', 'po', 'upd'])
+          && dn().st == 'play' && dn().res == '' && dn().ff == false && dn().b == resource.data.b && dn().t == resource.data.t && dn().rd == resource.data.rd
+          && ((mx() && resource.data.px == '' && dn().px.size() == 64 && dn().po == resource.data.po) || (!mx() && resource.data.po == '' && dn().po.size() == 64 && dn().px == resource.data.px)))
+        || (resource.data.st == 'play' && resource.data.g == 'bn' && resource.data.px != '' && resource.data.po != '' && dn().ff == false && dn().px == resource.data.px && dn().po == resource.data.po
+          && dn().sx == resource.data.sx && dn().so == resource.data.so && dn().lp == resource.data.lp && dn().kx == resource.data.kx && dn().ko == resource.data.ko
+          && dn().t != resource.data.t && dn().rd == resource.data.rd + 1
+          && ((resource.data.t == 'X' && mx()) || (resource.data.t == 'O' && !mx()))
+          && dn().b.size() > resource.data.b.size() && dn().b.size() < resource.data.b.size() + 10
+          && ((dn().st == 'play' && dn().res == '') || (dn().st == 'done' && dn().res == (mx() ? 'X' : 'O'))))
+        || (resource.data.st == 'play' && resource.data.g == 'cd' && dn().ff == false
+          && dn().sx == resource.data.sx && dn().so == resource.data.so && dn().lp == resource.data.lp && dn().kx == resource.data.kx && dn().ko == resource.data.ko
+          && dn().t in ['X', 'O'] && dn().rd == resource.data.rd + 1
+          && ((resource.data.t == 'X' && mx()) || (resource.data.t == 'O' && !mx()))
+          && dn().b.size() <= 1500 && dn().px.size() <= 600 && dn().po.size() <= 600
+          && ((dn().st == 'play' && dn().res == '') || (dn().st == 'done' && dn().res == (mx() ? 'X' : 'O'))))
         || (resource.data.st == 'play' && dn().st == 'done' && dn().ff == true && dsame() && dn().b == resource.data.b && dn().t == resource.data.t && dn().rd == resource.data.rd
           && ((dn().res == (mx() ? 'O' : 'X'))
               || (dn().res == (mx() ? 'X' : 'O') && request.time > resource.data.upd + duration.value(150, 's') && waiting())))

@@ -1,5 +1,5 @@
 /* Duels en ligne : Puissance 4, Pierre-feuille-ciseaux, Devine le nombre (gagnant 50, perdant 10, égalité 25) */
-const DG={c4:["🔴","Puissance 4"],rps:["✊","Pierre-feuille-ciseaux"],num:["🔢","Devine le nombre"]};
+const DG={c4:["🔴","Puissance 4"],rps:["✊","Pierre-feuille-ciseaux"],num:["🔢","Devine le nombre"],bn:["🚢","Bataille navale"],cd:["🂡","Cartes Otaku"]};
 const DP=50,DL=10,DD=25,DINV=15*60e3,DSTALE=160e3,DRPS_WIN=3;
 let DU={list:null,todo:0,err:"",un:null,gun:null,g:null,gid:null,msg:"",res:[],last:0,sel:"c4",sig:""};
 const dSym=g=>g.x===tMe()?"X":"O";
@@ -7,6 +7,7 @@ const dOpp=g=>g.x===tMe()?g.on:g.xn;
 const dFresh=g=>g.st==="wait"?Date.now()-ms(g.created)<DINV:g.st==="play"?Date.now()-ms(g.upd)<864e5:true;
 function dMine(g){const s=dSym(g);if(g.st==="wait")return g.o===tMe();if(g.st!=="play")return false;
  if(g.g==="rps")return(s==="X"?g.px:g.po)==="";
+ if(g.g==="bn"&&(!g.px||!g.po))return(s==="X"?g.px:g.po)==="";
  if(g.g==="num"&&(!g.kx||!g.ko))return(s==="X"?g.kx:g.ko)===0;
  return g.t===s}
 const dCount=l=>l.filter(g=>dFresh(g)&&dMine(g)).length;
@@ -46,7 +47,7 @@ async function dDecline(id){try{await Cloud.duelUpdate(id,{st:"done",res:""})}ca
 const dUp=p=>Cloud.duelUpdate(DU.gid,p).catch(()=>toast("Action refusée, réessaie"));
 /* résolution automatique d'une manche de pierre-feuille-ciseaux (par le premier client qui voit les deux choix) */
 const RPSW=(a,b)=>a===b?0:((a==="r"&&b==="s")||(a==="p"&&b==="r")||(a==="s"&&b==="p"))?1:2;
-function dAuto(g){if(g.g!=="rps"||g.st!=="play"||!g.px||!g.po)return;const sig=g.id+g.rd;if(DU.sig===sig)return;DU.sig=sig;
+function dAuto(g){if(g.g==="cd"||g.g==="bn")return g.g==="cd"?dx3Auto(g):0;if(g.g!=="rps"||g.st!=="play"||!g.px||!g.po)return;const sig=g.id+g.rd;if(DU.sig===sig)return;DU.sig=sig;
  const w=RPSW(g.px,g.po),sx=g.sx+(w===1?1:0),so=g.so+(w===2?1:0),end=sx>=DRPS_WIN||so>=DRPS_WIN;
  Cloud.duelUpdate(g.id,{px:"",po:"",lp:g.px+g.po,rd:g.rd+1,sx,so,st:end?"done":"play",res:end?(sx>=DRPS_WIN?"X":"O"):""}).catch(()=>{})}
 function dRps(c){const g=DU.g;if(!g||g.st!=="play"||!dMine(g))return;FX.sound("tap");dUp(dSym(g)==="X"?{px:c}:{po:c})}
@@ -76,6 +77,7 @@ function vDuelGame(){const g=DU.g,bk=`<button class="btn w sm" onclick="openDuel
    const lp=g.lp?`<div class="card" style="text-align:center;font-size:30px">${E[s==="X"?g.lp[0]:g.lp[1]]} <small>vs</small> ${E[s==="X"?g.lp[1]:g.lp[0]]}<br><small style="font-size:12px">Dernière manche</small></div>`:"";
    body=`<div class="card" style="text-align:center"><b>${esc(g.xn)}</b> ${g.sx} — ${g.so} <b>${esc(g.on)}</b><br><small>Premier à ${DRPS_WIN} manches</small></div>${lp}
    ${g.st==="play"?(my?`<div class="card" style="text-align:center">Tu as joué ${E[my]} · en attente…</div>`:`<div class="rps">${["r","p","s"].map(c=>`<button onclick="dRps('${c}')">${E[c]}</button>`).join("")}</div>`):""}`}
+  else if(g.g==="bn")body=bxBody(g);else if(g.g==="cd")body=cxBody(g);
   else{const my=s==="X"?g.kx:g.ko,target=s==="X"?g.ko:g.kx;
    const log=g.b.split(";").filter(Boolean).map(e=>({s:e[0],n:+e.slice(2)}));
    const row=(e)=>{const t=e.s==="X"?g.ko:g.kx;const mine=e.s===s;const fb=g.st==="done"&&e.n===t?"🎯 trouvé !":e.n<t?"🔼 plus grand":"🔽 plus petit";return`<div class="lesson" style="padding:4px 0"><b style="flex:1">${mine?"Toi":esc(dOpp(g))} : ${e.n}</b><span>${fb}</span></div>`};
